@@ -88,7 +88,7 @@ blockquote { margin: 0 0 var(--s-6); padding-left: var(--s-5);
 
 .actions { display: flex; gap: var(--s-4); align-items: center;
            margin-top: var(--s-6); flex-wrap: wrap; }
-.primary { background: var(--boss-gold); color: var(--boss-bg);
+.primary { background: var(--boss-gold); color: var(--boss-on-gold);
            padding: var(--s-4) var(--s-6); font-size: var(--t-xs);
            font-weight: 700; letter-spacing: var(--track-caps);
            text-transform: uppercase;

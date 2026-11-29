@@ -22,6 +22,8 @@ function record(choice) {
     // without them the user cannot remain signed in at all.
     localStorage.removeItem('novus.prefs')
   }
+  // lets preferences already chosen this visit be kept (stores/readerTheme.js)
+  window.dispatchEvent(new CustomEvent('novus:consent', { detail: choice }))
   visible.value = false
 }
 </script>
@@ -115,7 +117,7 @@ dd { margin: 0 0 var(--s-3); font-size: var(--t-sm); line-height: var(--lh-body)
          color: var(--boss-text-muted); }
 .ghost:hover { border-color: var(--boss-text-muted); color: var(--boss-text); }
 .primary { background: var(--boss-gold); border: 1px solid var(--boss-gold);
-           color: var(--boss-bg); }
+           color: var(--boss-on-gold); }
 .primary:hover { background: var(--boss-gold-bright);
                  border-color: var(--boss-gold-bright); }
 

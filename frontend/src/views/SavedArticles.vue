@@ -113,7 +113,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 400;
        letter-spacing: var(--track-caps); text-transform: uppercase;
        transition: background var(--dur-base) var(--ease-out),
                    color var(--dur-base) var(--ease-out); }
-.cta:hover { background: var(--boss-gold); color: var(--boss-bg); }
+.cta:hover { background: var(--boss-gold); color: var(--boss-on-gold); }
 
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; align-items: flex-start; gap: var(--s-4);

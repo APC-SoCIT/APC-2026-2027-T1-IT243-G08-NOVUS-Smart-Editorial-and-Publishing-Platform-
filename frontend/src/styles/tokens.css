@@ -23,6 +23,14 @@
   --boss-text-muted:    #a8a29a;
   --boss-text-faint:    #8b857c;   /* 4.9:1 on --boss-bg — passes AA */
 
+  /* derived, so every reader theme can re-point them */
+  --boss-on-gold:       #0a0a0a;          /* text on a gold fill */
+  --boss-bg-rgb:        10,10,10;         /* for translucent scrims and glass */
+  --boss-accent-rgb:    212,164,55;       /* for glows and particles */
+  --boss-particle-alpha: 1;
+  --boss-bad: #e09a9a;  --boss-bad-bg: rgba(158,47,47,.14);  --boss-bad-line: rgba(158,47,47,.4);
+  --boss-ok:  #8fd4ac;  --boss-ok-bg:  rgba(47,158,96,.14);  --boss-ok-line:  rgba(47,158,96,.4);
+
   /* ---- NOVUS: editorial workspace ---- */
   --nv-navy:            #0d1526;
   --nv-navy-2:          #1a2744;
@@ -67,14 +75,14 @@
   --shadow-sm: 0 1px 2px rgba(16,24,40,.05);
   --shadow-md: 0 4px 14px rgba(16,24,40,.08);
   --shadow-lg: 0 14px 40px rgba(16,24,40,.14);
-  --shadow-gold: 0 8px 30px rgba(212,164,55,.18);
+  --shadow-gold: 0 8px 30px rgba(var(--boss-accent-rgb),.22);
 
   /* ---- motion ---- */
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --dur-fast: 150ms; --dur-base: 260ms; --dur-slow: 480ms;
 
   --focus-ring: 0 0 0 3px rgba(74,127,181,.38);
-  --focus-ring-gold: 0 0 0 3px rgba(212,164,55,.40);
+  --focus-ring-gold: 0 0 0 3px rgba(var(--boss-accent-rgb),.45);
 }
 
 /* Anyone who asked their system to reduce motion gets none of it. */
@@ -212,3 +220,81 @@ html { transition: background-color var(--dur-base) var(--ease-out); }
 [data-theme="dark"] dt {
   letter-spacing: .01em;
 }
+
+
+/* ============================================================
+   BOSS reader themes.
+
+   Set by the reader's theme picker as data-boss-theme on <html>
+   (stores/readerTheme.js). Each block only re-points the --boss-*
+   tokens, so no component needs to know which theme is on.
+
+   Every pairing was checked against WCAG AA: body, muted and faint
+   text, the accent as link text, and text on an accent button all
+   clear 5:1 on both the page and the card surface.
+   ============================================================ */
+
+/* Noir Gold is the :root default above. */
+
+[data-boss-theme="ivory"] {          /* Ivory Ink — warm paper, black ink */
+  --boss-bg: #f6f2ea;  --boss-surface: #fffdf8;  --boss-surface-2: #efe9dd;
+  --boss-line: #e0d8c8;
+  --boss-gold: #85600f;  --boss-gold-bright: #6e4f0b;  --boss-gold-deep: #b8913f;
+  --boss-text: #1a1814;  --boss-text-muted: #4f483d;  --boss-text-faint: #6b6356;
+  --boss-on-gold: #fffdf8;
+  --boss-bg-rgb: 246,242,234;  --boss-accent-rgb: 150,110,30;
+  --boss-particle-alpha: .55;
+  --boss-bad: #a33a2f;  --boss-bad-bg: rgba(163,58,47,.08);  --boss-bad-line: rgba(163,58,47,.3);
+  --boss-ok:  #2f6b45;  --boss-ok-bg:  rgba(47,107,69,.08);  --boss-ok-line:  rgba(47,107,69,.3);
+}
+
+[data-boss-theme="saffron"] {        /* Onyx Saffron — black and bright yellow */
+  --boss-bg: #050505;  --boss-surface: #111111;  --boss-surface-2: #1a1a1a;
+  --boss-line: #2b2b2b;
+  --boss-gold: #f5c400;  --boss-gold-bright: #ffd83d;  --boss-gold-deep: #b38f00;
+  --boss-text: #fafafa;  --boss-text-muted: #b5b5b5;  --boss-text-faint: #8f8f8f;
+  --boss-on-gold: #0a0a0a;
+  --boss-bg-rgb: 5,5,5;  --boss-accent-rgb: 245,196,0;
+  --boss-bad: #f08a7e;  --boss-ok: #7fd6a2;
+}
+
+[data-boss-theme="pearl"] {          /* Midnight Pearl — navy and champagne */
+  --boss-bg: #0b1020;  --boss-surface: #121a2e;  --boss-surface-2: #1a2440;
+  --boss-line: #27314f;
+  --boss-gold: #e3cf9f;  --boss-gold-bright: #f4e6c3;  --boss-gold-deep: #9c8a60;
+  --boss-text: #eef1f7;  --boss-text-muted: #aab3c7;  --boss-text-faint: #8791a9;
+  --boss-on-gold: #0b1020;
+  --boss-bg-rgb: 11,16,32;  --boss-accent-rgb: 227,207,159;
+  --boss-particle-alpha: .9;
+  --boss-bad: #f0a0a0;
+}
+
+[data-boss-theme="emerald"] {        /* Emerald Reserve — forest green and brass */
+  --boss-bg: #07130f;  --boss-surface: #0d1d17;  --boss-surface-2: #13281f;
+  --boss-line: #1f3a2e;
+  --boss-gold: #d9b45a;  --boss-gold-bright: #ecc970;  --boss-gold-deep: #9c7f35;
+  --boss-text: #eef3ef;  --boss-text-muted: #a8bbb1;  --boss-text-faint: #869b8f;
+  --boss-on-gold: #07130f;
+  --boss-bg-rgb: 7,19,15;  --boss-accent-rgb: 217,180,90;
+  --boss-bad: #f0a0a0;
+}
+
+[data-boss-theme="sepia"] {          /* Narra Sepia — warm wood, low blue light */
+  --boss-bg: #1b1510;  --boss-surface: #241c16;  --boss-surface-2: #2e241c;
+  --boss-line: #3d3127;
+  --boss-gold: #e3ab6c;  --boss-gold-bright: #f2c290;  --boss-gold-deep: #a8794a;
+  --boss-text: #f2e6d6;  --boss-text-muted: #c4b39e;  --boss-text-faint: #a08f7a;
+  --boss-on-gold: #1b1510;
+  --boss-bg-rgb: 27,21,16;  --boss-accent-rgb: 227,171,108;
+  --boss-particle-alpha: .8;
+  --boss-bad: #f0a090;  --boss-ok: #a8d4a0;
+}
+
+[data-boss-theme="ivory"] { color-scheme: light; }
+[data-boss-theme]:not([data-boss-theme="ivory"]) .boss { color-scheme: dark; }
+
+/* Theme change: the new theme spreads from the click point
+   (readerTheme.set). The browser's default cross-fade is switched off
+   so only the circle shows. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

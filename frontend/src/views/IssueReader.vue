@@ -177,7 +177,7 @@ const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH',
 .placeholder { width: 100%; height: 100%; display: flex; flex-direction: column;
                align-items: center; justify-content: center; gap: var(--s-4);
                padding: var(--s-6); text-align: center;
-               background: linear-gradient(150deg, #141210, #1f1a12); }
+               background: linear-gradient(150deg, var(--boss-surface), var(--boss-surface-2)); }
 .placeholder .n { font-size: var(--t-sm); letter-spacing: var(--track-wide);
                   color: var(--boss-gold-deep); }
 .placeholder .t { font-family: var(--font-serif); font-size: var(--t-xl);
@@ -195,14 +195,14 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 500;
         color: var(--boss-text-muted); margin: 0 0 var(--s-6); }
 
 .actions { display: flex; gap: var(--s-3); flex-wrap: wrap; }
-.read { background: var(--boss-gold); color: #0a0a0a; border: 0;
+.read { background: var(--boss-gold); color: var(--boss-on-gold); border: 0;
         padding: var(--s-4) var(--s-6); font-family: var(--font-ui);
         font-size: var(--t-xs); font-weight: 700;
         letter-spacing: var(--track-caps); text-transform: uppercase;
         cursor: pointer; transition: background var(--dur-base) var(--ease-out); }
 .read:hover { background: var(--boss-gold-bright); }
 .dlerr { margin: var(--s-3) 0 0; font-family: var(--font-ui);
-         font-size: var(--t-sm); color: #e09a9a; }
+         font-size: var(--t-sm); color: var(--boss-bad); }
 .dl { border: 1px solid var(--boss-line); color: var(--boss-text-muted);
       background: transparent; cursor: pointer; font-family: var(--font-ui);
       padding: var(--s-4) var(--s-6); font-family: var(--font-ui);
@@ -212,7 +212,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 500;
 .dl:hover { border-color: var(--boss-gold); color: var(--boss-gold); }
 
 .locked { border: 1px solid var(--boss-gold-deep);
-          background: rgba(212,164,55,.06); border-radius: var(--r-md);
+          background: rgba(var(--boss-accent-rgb),.06); border-radius: var(--r-md);
           padding: var(--s-5); font-family: var(--font-ui); }
 .badge { display: inline-block; font-size: var(--t-xs);
          letter-spacing: var(--track-caps); text-transform: uppercase;

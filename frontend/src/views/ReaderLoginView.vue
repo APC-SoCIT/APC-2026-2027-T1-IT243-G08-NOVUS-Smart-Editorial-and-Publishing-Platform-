@@ -140,7 +140,7 @@ function restart() {
 label { display: block; text-align: left; font-size: var(--t-xs);
         letter-spacing: var(--track-caps); color: var(--boss-text-muted);
         margin-bottom: var(--s-4); }
-label.bad { color: #d98080; }
+label.bad { color: var(--boss-bad); }
 input { width: 100%; margin-top: var(--s-2); padding: 13px 15px;
         font-size: var(--t-base); font-family: inherit;
         background: var(--boss-surface-2); color: var(--boss-text);
@@ -153,19 +153,19 @@ input:focus { outline: none; border-color: var(--boss-gold); }
         font-size: var(--t-xs); cursor: pointer; padding: 7px 10px;
         font-family: inherit; }
 
-.error { background: rgba(158,47,47,.14); border: 1px solid rgba(158,47,47,.4);
-         color: #e09a9a; padding: 11px 14px; border-radius: var(--r-sm);
+.error { background: var(--boss-bad-bg); border: 1px solid var(--boss-bad-line);
+         color: var(--boss-bad); padding: 11px 14px; border-radius: var(--r-sm);
          font-size: var(--t-sm); margin: 0 0 var(--s-4); text-align: left; }
 
 .forgot { margin: calc(-1 * var(--s-2)) 0 var(--s-4); text-align: right; font-size: var(--t-xs); }
 .forgot a { color: var(--boss-gold); }
 .forgot a:hover { color: var(--boss-gold-bright); }
-.ok { background: rgba(47,158,96,.14); border: 1px solid rgba(47,158,96,.4);
-      color: #8fd4ac; padding: 11px 14px; border-radius: var(--r-sm);
+.ok { background: var(--boss-ok-bg); border: 1px solid var(--boss-ok-line);
+      color: var(--boss-ok); padding: 11px 14px; border-radius: var(--r-sm);
       font-size: var(--t-sm); margin: 0 0 var(--s-4); text-align: left; }
 
 .go { width: 100%; padding: 14px; border: 0; background: var(--boss-gold);
-      color: var(--boss-bg); border-radius: var(--r-sm); font-weight: 700;
+      color: var(--boss-on-gold); border-radius: var(--r-sm); font-weight: 700;
       font-size: var(--t-sm); letter-spacing: var(--track-caps);
       text-transform: uppercase; cursor: pointer; font-family: inherit;
       transition: background var(--dur-base) var(--ease-out); }

@@ -4,10 +4,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { Bookmark, CreditCard, LayoutDashboard, LogOut, UserRound } from 'lucide-vue-next'
 import api, { maintenance } from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import BossParticles from './BossParticles.vue'
+import ThemePicker from './ThemePicker.vue'
+import { useReaderThemeStore } from '../stores/readerTheme'
 
 const route = useRoute()
 const auth = useAuthStore()
 const router = useRouter()
+const readerTheme = useReaderThemeStore()
 
 const initials = computed(() => {
   const u = auth.user
@@ -105,6 +109,7 @@ onUnmounted(() => {
 <template>
   <div class="boss">
     <a href="#main" class="skip-link">Skip to main content</a>
+    <BossParticles v-if="readerTheme.particles" />
 
     <!-- dateline -->
     <div class="dateline">
@@ -118,6 +123,7 @@ onUnmounted(() => {
             </router-link>
           </template>
         </p>
+        <ThemePicker />
       </div>
     </div>
 
@@ -205,6 +211,7 @@ onUnmounted(() => {
         <router-link v-if="auth.isAuthenticated" to="/saved">Saved</router-link>
         <router-link v-else to="/login">Sign in</router-link>
         <router-link v-if="canSubscribe" to="/subscribe" class="m-sub">Subscribe</router-link>
+        <ThemePicker inline />
       </nav>
     </transition>
 
@@ -262,11 +269,17 @@ onUnmounted(() => {
 
 <style scoped>
 .boss { background: var(--boss-bg); color: var(--boss-text); min-height: 100vh;
-        display: flex; flex-direction: column; }
+        display: flex; flex-direction: column; position: relative;
+        transition: background-color var(--dur-slow) var(--ease-out),
+                    color var(--dur-slow) var(--ease-out); }
+/* content sits above the particle canvas */
+.dateline, main, footer { position: relative; z-index: 1; }
 .inner { max-width: 1200px; margin: 0 auto; padding: 0 var(--s-7); }
 
 /* ---- dateline ---- */
-.dateline { border-bottom: 1px solid var(--boss-line); }
+.dateline { border-bottom: 1px solid var(--boss-line); z-index: 45; }
+.dateline .inner { display: flex; align-items: center; justify-content: space-between;
+                   gap: var(--s-4); }
 .dateline p { margin: 0; padding: var(--s-2) 0; font-size: var(--t-xs);
               color: var(--boss-text-faint); display: flex; gap: var(--s-2);
               align-items: center; }
@@ -278,12 +291,12 @@ onUnmounted(() => {
 /* ---- masthead ---- */
 .masthead { position: sticky; top: 0; z-index: 40;
             border-bottom: 1px solid var(--boss-line);
-            background: linear-gradient(180deg, rgba(10,10,10,.9), rgba(10,10,10,.75));
+            background: linear-gradient(180deg, rgba(var(--boss-bg-rgb),.9), rgba(var(--boss-bg-rgb),.75));
             backdrop-filter: blur(12px);
             transition: background var(--dur-base) var(--ease-out),
                         box-shadow var(--dur-base) var(--ease-out); }
-.masthead.solid { background: rgba(10,10,10,.94);
-                  box-shadow: 0 1px 0 rgba(212,164,55,.18), 0 10px 30px rgba(0,0,0,.45); }
+.masthead.solid { background: rgba(var(--boss-bg-rgb),.94);
+                  box-shadow: 0 1px 0 rgba(var(--boss-accent-rgb),.2), 0 10px 30px rgba(0,0,0,.25); }
 .masthead > .inner { display: flex; align-items: center; gap: var(--s-6);
                      height: 76px; transition: height var(--dur-base) var(--ease-out); }
 .masthead.solid > .inner { height: 60px; }
@@ -328,13 +341,13 @@ onUnmounted(() => {
                                                box-shadow: var(--shadow-gold); }
 /* subscribers get a full gold ring */
 .avatar.sub { border: 1.5px solid var(--boss-gold);
-              background: radial-gradient(circle at 30% 25%, rgba(240,193,75,.18), transparent 70%); }
+              background: radial-gradient(circle at 30% 25%, rgba(var(--boss-accent-rgb),.2), transparent 70%); }
 
 .menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 50;
         min-width: 230px; padding: var(--s-2);
         background: var(--boss-surface); border: 1px solid var(--boss-line);
         border-top: 2px solid var(--boss-gold);
-        box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+        box-shadow: 0 18px 50px rgba(0,0,0,.35); }
 .who { padding: var(--s-3) var(--s-3) var(--s-3);
        border-bottom: 1px solid var(--boss-line); margin-bottom: var(--s-2); }
 .nm { margin: 0; font-family: var(--font-serif); font-size: var(--t-lg);
@@ -365,7 +378,7 @@ onUnmounted(() => {
 
 /* the one solid gold element in the header */
 .subscribe { position: relative; overflow: hidden;
-             background: var(--boss-gold); color: var(--boss-bg);
+             background: var(--boss-gold); color: var(--boss-on-gold);
              padding: var(--s-3) var(--s-5); font-size: var(--t-xs); font-weight: 700;
              letter-spacing: var(--track-caps); text-transform: uppercase;
              transition: background var(--dur-base) var(--ease-out),
@@ -404,7 +417,7 @@ onUnmounted(() => {
             color: var(--boss-text-muted); }
 .mobile a.on { color: var(--boss-gold); }
 .mobile .m-sub { margin-top: var(--s-4); border: 0; text-align: center;
-                 background: var(--boss-gold); color: var(--boss-bg); font-weight: 700; }
+                 background: var(--boss-gold); color: var(--boss-on-gold); font-weight: 700; }
 .slide-enter-active, .slide-leave-active {
   transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
 .slide-enter-from, .slide-leave-to { opacity: 0; transform: translateY(-8px); }
