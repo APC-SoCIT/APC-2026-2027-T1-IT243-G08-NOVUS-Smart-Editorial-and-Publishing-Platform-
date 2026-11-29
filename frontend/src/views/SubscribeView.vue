@@ -13,7 +13,8 @@ const auth = useAuthStore()
 
 const plans = ref([])
 const available = ref(true)
-const chosen = ref('ANNUAL')
+// a plan chosen on the home page arrives as ?plan=MONTHLY or ?plan=ANNUAL
+const chosen = ref(route.query.plan === 'MONTHLY' ? 'MONTHLY' : 'ANNUAL')
 const busy = ref(false)
 const error = ref('')
 const cancelled = route.query.cancelled === '1'
