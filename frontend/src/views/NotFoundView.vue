@@ -36,7 +36,7 @@ h1 { margin: 0 0 var(--s-5); font-family: var(--font-serif);
 .sub code { word-break: break-all; color: var(--boss-text); }
 .actions { display: flex; gap: var(--s-5); align-items: center;
            margin-top: var(--s-7); flex-wrap: wrap; }
-.primary { background: var(--boss-gold); color: var(--boss-bg);
+.primary { background: var(--boss-gold); color: var(--boss-on-gold);
            padding: var(--s-4) var(--s-6); font-size: var(--t-xs);
            font-weight: 700; letter-spacing: var(--track-caps);
            text-transform: uppercase; }

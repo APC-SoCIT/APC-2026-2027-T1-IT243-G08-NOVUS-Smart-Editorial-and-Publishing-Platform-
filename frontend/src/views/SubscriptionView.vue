@@ -128,7 +128,7 @@ h2 { font-family: var(--font-serif); font-size: var(--t-xl); font-weight: 400;
 .muted { color: var(--boss-text-muted); }
 .notice { border: 1px solid var(--boss-gold-deep); padding: var(--s-3) var(--s-4);
           font-size: var(--t-sm); margin: 0 0 var(--s-5); }
-.notice.bad { border-color: #8a3b32; background: rgba(138, 59, 50, .15); }
+.notice.bad { border-color: var(--boss-bad-line); background: var(--boss-bad-bg); }
 .card { background: var(--boss-surface); border: 1px solid var(--boss-line); padding: var(--s-6); }
 .card > p { color: var(--boss-text-muted); font-size: var(--t-sm); line-height: var(--lh-body); margin: 0; }
 dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -142,7 +142,7 @@ dd { margin: 0; font-size: var(--t-md); }
 .cta, .ghost, .danger { display: inline-block; padding: var(--s-3) var(--s-5); font-size: var(--t-xs);
         font-weight: 700; letter-spacing: var(--track-caps); text-transform: uppercase;
         cursor: pointer; font-family: inherit; text-decoration: none; border: 1px solid transparent; }
-.cta { background: var(--boss-gold); color: var(--boss-bg); }
+.cta { background: var(--boss-gold); color: var(--boss-on-gold); }
 .cta:hover { background: var(--boss-gold-bright); }
 .ghost { background: transparent; color: var(--boss-text); border-color: var(--boss-line); }
 .ghost:hover { border-color: var(--boss-gold-deep); }

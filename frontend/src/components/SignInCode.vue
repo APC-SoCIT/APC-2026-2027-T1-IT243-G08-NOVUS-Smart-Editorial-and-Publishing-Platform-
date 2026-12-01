@@ -150,7 +150,7 @@ input:focus { outline: none; }
 .reader input { border: 1px solid var(--boss-line); background: var(--boss-surface-2);
                 color: var(--boss-text); border-radius: var(--r-sm); }
 .reader input:focus { border-color: var(--boss-gold); }
-.reader .go { background: var(--boss-gold); color: var(--boss-bg); border-radius: var(--r-sm);
+.reader .go { background: var(--boss-gold); color: var(--boss-on-gold); border-radius: var(--r-sm);
               font-weight: 700; text-transform: uppercase; letter-spacing: var(--track-caps);
               font-size: var(--t-sm); }
 .reader .link { color: var(--boss-gold); }

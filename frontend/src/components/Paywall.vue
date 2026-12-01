@@ -35,7 +35,7 @@ const auth = useAuthStore()
 <style scoped>
 .paywall { position: relative; margin-top: -140px; }
 .fade { height: 140px;
-        background: linear-gradient(180deg, rgba(10,10,10,0) 0%,
+        background: linear-gradient(180deg, rgba(var(--boss-bg-rgb),0) 0%,
                     var(--boss-bg) 88%); }
 .box { background: var(--boss-surface); border: 1px solid var(--boss-line);
        border-radius: var(--r-lg); padding: var(--s-7); text-align: center;
@@ -55,7 +55,7 @@ h3 { font-family: var(--font-serif); font-size: var(--t-xl);
             font-size: var(--t-sm); color: var(--boss-text); }
 .perks li::before { content: '\2713'; position: absolute; left: 0;
                     color: var(--boss-gold); font-weight: 700; }
-.cta { display: inline-block; text-decoration: none; border: 0; background: var(--boss-gold); color: var(--boss-bg);
+.cta { display: inline-block; text-decoration: none; border: 0; background: var(--boss-gold); color: var(--boss-on-gold);
        padding: var(--s-3) var(--s-7); font-size: var(--t-sm); font-weight: 700;
        letter-spacing: var(--track-caps); text-transform: uppercase;
        cursor: pointer; transition: background var(--dur-base) var(--ease-out); }

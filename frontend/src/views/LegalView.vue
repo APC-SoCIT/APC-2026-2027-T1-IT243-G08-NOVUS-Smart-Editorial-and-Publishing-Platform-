@@ -142,7 +142,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-2xl); font-weight: 500;
           color: var(--boss-text-muted); margin-bottom: var(--s-2); }
 
 .notice { border: 1px solid var(--boss-gold-deep);
-          background: rgba(212,164,55,.07); border-radius: var(--r-md);
+          background: rgba(var(--boss-accent-rgb),.07); border-radius: var(--r-md);
           padding: var(--s-5); }
 .ntag { display: inline-block; font-size: var(--t-xs);
         letter-spacing: var(--track-caps); text-transform: uppercase;

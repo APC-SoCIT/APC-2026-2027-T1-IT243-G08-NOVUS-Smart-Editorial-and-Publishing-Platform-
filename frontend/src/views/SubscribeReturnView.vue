@@ -81,7 +81,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 400;
      margin: 0 0 var(--s-4); color: var(--boss-text); line-height: var(--lh-tight); }
 .sub { color: var(--boss-text-muted); font-size: var(--t-md); line-height: var(--lh-body);
        margin: 0 auto var(--s-6); max-width: 46ch; }
-.cta { display: inline-block; background: var(--boss-gold); color: var(--boss-bg);
+.cta { display: inline-block; background: var(--boss-gold); color: var(--boss-on-gold);
        padding: var(--s-4) var(--s-7); font-size: var(--t-sm); font-weight: 700;
        letter-spacing: var(--track-caps); text-transform: uppercase; text-decoration: none; }
 .cta:hover { background: var(--boss-gold-bright); }

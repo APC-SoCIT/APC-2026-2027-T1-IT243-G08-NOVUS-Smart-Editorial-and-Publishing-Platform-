@@ -89,7 +89,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 400;
 .placeholder { width: 100%; height: 100%; display: flex; flex-direction: column;
                align-items: center; justify-content: center; gap: var(--s-4);
                padding: var(--s-5); text-align: center;
-               background: linear-gradient(150deg, #141210, #1f1a12); }
+               background: linear-gradient(150deg, var(--boss-surface), var(--boss-surface-2)); }
 .placeholder .n { font-size: var(--t-sm); letter-spacing: var(--track-wide);
                   color: var(--boss-gold-deep); }
 .placeholder .t { font-family: var(--font-serif); font-size: var(--t-lg);

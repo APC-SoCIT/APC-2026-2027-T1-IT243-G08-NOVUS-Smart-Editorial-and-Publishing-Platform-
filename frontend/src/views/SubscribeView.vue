@@ -116,7 +116,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 400;
 .notice { border: 1px solid var(--boss-gold-deep); color: var(--boss-text);
           padding: var(--s-3) var(--s-4); font-size: var(--t-sm); margin: 0 0 var(--s-5);
           line-height: var(--lh-snug); }
-.notice.bad { border-color: #8a3b32; background: rgba(138, 59, 50, .15); }
+.notice.bad { border-color: var(--boss-bad-line); background: var(--boss-bad-bg); }
 
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
          gap: var(--s-5); margin-bottom: var(--s-6); }
@@ -128,7 +128,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 400;
 .plan:hover { border-color: var(--boss-gold-deep); }
 .plan.on { border-color: var(--boss-gold); box-shadow: inset 0 0 0 1px var(--boss-gold); }
 .best { position: absolute; top: var(--s-4); right: var(--s-4); font-size: var(--t-xs);
-        letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--boss-bg);
+        letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--boss-on-gold);
         background: var(--boss-gold); padding: 2px var(--s-2); }
 .name { font-size: var(--t-xs); letter-spacing: var(--track-caps); text-transform: uppercase;
         color: var(--boss-gold); }
@@ -137,7 +137,7 @@ h1 { font-family: var(--font-serif); font-size: var(--t-3xl); font-weight: 400;
 .note { color: var(--boss-text-faint); font-size: var(--t-xs); }
 
 .act { margin-bottom: var(--s-7); }
-.cta { display: inline-block; border: 0; background: var(--boss-gold); color: var(--boss-bg);
+.cta { display: inline-block; border: 0; background: var(--boss-gold); color: var(--boss-on-gold);
        padding: var(--s-4) var(--s-7); font-size: var(--t-sm); font-weight: 700;
        letter-spacing: var(--track-caps); text-transform: uppercase; cursor: pointer;
        font-family: inherit; text-decoration: none; }
