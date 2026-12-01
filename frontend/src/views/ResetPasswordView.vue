@@ -4,12 +4,16 @@
  * The link is checked before the form is shown (step 4.1), and the token is
  * then removed from the address bar so it does not stay in browser history.
  */
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
+import { useSide, sideOverride } from '../composables/useSide'
 
 const route = useRoute()
 const router = useRouter()
+// The link does not say whose account it is; the server does, once checked.
+const side = useSide()
+onUnmounted(() => { sideOverride.value = null })
 
 const token = ref('')
 const state = ref('checking')   // checking | form | invalid
@@ -28,7 +32,8 @@ onMounted(async () => {
   if (token.value) window.history.replaceState(null, '', '/reset-password')
   if (!token.value) { state.value = 'invalid'; return }
   try {
-    await api.post('/auth/password/reset/verify/', { token: token.value })
+    const { data } = await api.post('/auth/password/reset/verify/', { token: token.value })
+    sideOverride.value = data.staff ? 'novus' : 'boss'
     state.value = 'form'
   } catch { state.value = 'invalid' }
 })
@@ -59,7 +64,11 @@ async function submit() {
 </script>
 
 <template>
-  <main class="cp">
+  <main class="cp" :class="side">
+      <div v-if="side === 'boss'" class="boss-top">
+        <router-link to="/read" aria-label="BOSS Magazine PH home"><img src="/boss-logo.png" alt="BOSS Magazine PH" /></router-link>
+        <router-link to="/read" class="back">Back to the magazine</router-link>
+      </div>
     <div class="card">
       <p class="eyebrow">Account security</p>
 

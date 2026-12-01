@@ -124,7 +124,10 @@ class ResetPasswordVerifyView(APIView):
         token = PasswordResetToken.find_valid(str(request.data.get("token", "")))
         if token is None:
             return Response(INVALID_LINK, status=status.HTTP_400_BAD_REQUEST)
-        return Response({"valid": True})
+        # Lets the page wear the right product's look (BOSS or NOVUS) before
+        # the new password is chosen. Says nothing beyond what a valid link
+        # already proves.
+        return Response({"valid": True, "staff": token.user.role != User.Role.READER})
 
 
 class ResetPasswordView(APIView):

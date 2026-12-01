@@ -43,7 +43,7 @@ const dirty = computed(() =>
   || emailChanged.value)
 
 onMounted(async () => {
-  document.title = 'Your account'
+  document.title = isStaff.value ? 'Your account — NOVUS' : 'Your account — BOSS Magazine PH'
   const { data } = await api.get('/auth/me/')
   form.value = {
     first_name: data.first_name,
@@ -153,23 +153,25 @@ const err = (field) => {
 
     <div class="page" :class="{ boss: !isStaff }">
       <h1 v-if="!isStaff">Your account</h1>
-      <p class="pw-link"><router-link to="/change-password">Change your password</router-link></p>
-      <p v-if="!isStaff" class="pw-link"><router-link to="/subscription">Subscription</router-link></p>
+      <div :class="{ links: !isStaff }">
+        <p class="pw-link"><router-link to="/change-password">Change your password</router-link></p>
+        <p v-if="!isStaff" class="pw-link"><router-link to="/subscription">Your subscription</router-link></p>
+      </div>
 
       <p v-if="saved" class="ok" role="status">{{ saved }}</p>
       <p v-if="err('detail')" class="bad" role="alert">{{ err('detail') }}</p>
 
       <section class="card">
         <h2>Name</h2>
-        <p class="hint">How you appear to colleagues and on your articles.</p>
+        <p class="hint">{{ isStaff ? 'How you appear to colleagues and on your articles.' : 'How we address you in emails and receipts.' }}</p>
 
         <div class="row">
           <label>
-            FIRST NAME
+            First name
             <input v-model.trim="form.first_name" autocomplete="given-name" />
           </label>
           <label>
-            LAST NAME
+            Last name
             <input v-model.trim="form.last_name" autocomplete="family-name" />
           </label>
         </div>
@@ -184,14 +186,14 @@ const err = (field) => {
         </p>
 
         <label>
-          EMAIL
+          Email
           <input v-model.trim="form.email" type="email" autocomplete="username"
                  :aria-invalid="!!err('email')" />
         </label>
         <p v-if="err('email')" class="fielderr" role="alert">{{ err('email') }}</p>
 
         <label v-if="emailChanged" class="pw">
-          CURRENT PASSWORD
+          Current password
           <input v-model="currentPassword" type="password"
                  autocomplete="current-password"
                  :aria-invalid="!!err('current_password')" />
@@ -233,12 +235,19 @@ const err = (field) => {
         <p v-if="issueNote" class="note" role="status">{{ issueNote }}</p>
       </section>
 
-      <div class="actions">
+      <div v-if="isStaff" class="actions">
         <UiButton v-if="dirty" @click="revert">Discard changes</UiButton>
         <UiButton variant="primary" :loading="saving" :disabled="!dirty"
                   @click="save">
           Save changes
         </UiButton>
+      </div>
+      <!-- readers get the magazine's buttons, not the workspace's -->
+      <div v-else class="actions">
+        <button v-if="dirty" type="button" class="b-quiet" @click="revert">Discard changes</button>
+        <button type="button" class="b-gold" :disabled="!dirty || saving" @click="save">
+          {{ saving ? 'Saving…' : 'Save changes' }}
+        </button>
       </div>
     </div>
   </component>
@@ -266,9 +275,10 @@ h2 { font-size: 15px; margin: 0 0 4px; color: var(--nv-text); }
 
 .row { display: flex; gap: var(--s-3); }
 .row label { flex: 1; }
-label { display: block; font-size: 12px; letter-spacing: .04em;
+label { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
         color: var(--nv-text-muted); margin-bottom: var(--s-3); }
-.page.boss label { color: var(--boss-text-muted); }
+.check { text-transform: none; }
+.page.boss label { color: var(--boss-text-muted); text-transform: none; letter-spacing: .01em; font-size: 13px; }
 input { width: 100%; margin-top: 6px; padding: 11px 13px; font-size: 15px;
         font-family: inherit; border: 1px solid var(--nv-line-strong);
         border-radius: var(--r-sm); background: var(--nv-surface);
@@ -300,4 +310,28 @@ input[aria-invalid="true"] { border-color: var(--bad); }
            margin-top: var(--s-5); }
 .pw-link { margin: 6px 0 0; font-size: 14px; }
 .pw-link a { color: #3d5ba9; font-weight: 600; }
+
+/* ---- the magazine's version of this page ---- */
+.page.boss .card { border-radius: 0; padding: var(--s-6); }
+.page.boss h2 { font-family: var(--font-serif); font-weight: 500; font-size: 1.45rem; margin-bottom: 6px; }
+.page.boss .links { display: flex; gap: var(--s-5); margin: 0 0 var(--s-6); }
+.page.boss .pw-link { margin: 0; }
+.page.boss .pw-link a { color: var(--boss-gold); font-weight: 500;
+                        border-bottom: 1px solid var(--boss-gold-deep); padding-bottom: 2px; }
+.page.boss .pw-link a:hover { color: var(--boss-gold-bright); border-color: var(--boss-gold); }
+.page.boss .ok { background: var(--boss-ok-bg); border-color: var(--boss-ok-line); color: var(--boss-ok); border-radius: 0; }
+.page.boss .bad { background: var(--boss-bad-bg); border-color: var(--boss-bad-line); color: var(--boss-bad); border-radius: 0; }
+.page.boss .fielderr { color: var(--boss-bad); }
+.page.boss .note { color: var(--boss-gold); }
+.page.boss input { border-radius: 0; }
+.page.boss input:focus { outline: none; border-color: var(--boss-gold); }
+.page.boss input[aria-invalid="true"] { border-color: var(--boss-bad); }
+.b-gold { background: var(--boss-gold); color: var(--boss-on-gold); border: 0; cursor: pointer;
+          padding: 13px 26px; font: inherit; font-size: 14px; font-weight: 600;
+          transition: background var(--dur-base) var(--ease-out); }
+.b-gold:hover:not(:disabled) { background: var(--boss-gold-bright); }
+.b-gold:disabled { opacity: .45; cursor: not-allowed; }
+.b-quiet { background: none; border: 0; cursor: pointer; font: inherit; font-size: 14px;
+           color: var(--boss-text-muted); padding: 13px 10px; }
+.b-quiet:hover { color: var(--boss-text); }
 </style>
