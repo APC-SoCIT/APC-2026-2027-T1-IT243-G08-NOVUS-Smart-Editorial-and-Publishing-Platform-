@@ -5,7 +5,7 @@
  * ?staff=1 means the user came from the staff sign-in page, which decides
  * where "Back to sign in" goes.
  */
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import { useSide } from '../composables/useSide'
@@ -22,7 +22,6 @@ const error = ref('')
 
 const emailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
 
-onMounted(() => { document.title = 'Reset your password' })
 
 async function submit() {
   error.value = ''

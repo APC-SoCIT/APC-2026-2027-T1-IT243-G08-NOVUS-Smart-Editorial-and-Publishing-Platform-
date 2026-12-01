@@ -43,7 +43,6 @@ const dirty = computed(() =>
   || emailChanged.value)
 
 onMounted(async () => {
-  document.title = isStaff.value ? 'Your account — NOVUS' : 'Your account — BOSS Magazine PH'
   const { data } = await api.get('/auth/me/')
   form.value = {
     first_name: data.first_name,

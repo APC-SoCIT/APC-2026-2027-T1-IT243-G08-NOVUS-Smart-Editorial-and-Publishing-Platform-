@@ -27,7 +27,6 @@ const mismatch = computed(() => !!confirm.value && next.value !== confirm.value)
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : [])
 
 onMounted(async () => {
-  document.title = 'Choose a new password'
   token.value = String(route.query.token || '')
   if (token.value) window.history.replaceState(null, '', '/reset-password')
   if (!token.value) { state.value = 'invalid'; return }

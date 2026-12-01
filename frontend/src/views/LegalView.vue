@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import BossShell from '../components/BossShell.vue'
 import { DOCS, ORG } from '../content/legal'
@@ -15,13 +15,7 @@ const NAV = [
   { key: 'refunds', label: 'Refund Policy' },
 ]
 
-function setTitle() {
-  document.title = doc.value
-    ? `${doc.value.title} — BOSS Magazine PH`
-    : 'Legal — BOSS Magazine PH'
-}
-onMounted(setTitle)
-watch(() => route.params.doc, () => { setTitle(); window.scrollTo(0, 0) })
+watch(() => route.params.doc, () => window.scrollTo(0, 0))
 
 useIntro('[data-intro]')
 

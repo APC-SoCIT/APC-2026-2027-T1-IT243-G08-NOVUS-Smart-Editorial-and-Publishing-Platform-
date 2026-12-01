@@ -56,7 +56,6 @@ onMounted(async () => {
   try {
     const { data } = await api.get(`/content/issues/${route.params.id}/`)
     issue.value = data
-    document.title = `Issue ${data.number} — ${data.title} — BOSS Magazine PH`
   } catch { missing.value = true }
   finally { loading.value = false }
 })

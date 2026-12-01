@@ -1,9 +1,7 @@
 <script setup>
-import { onMounted } from 'vue'
 import BossShell from '../components/BossShell.vue'
 import { useIntro, useReveal } from '../composables/useReveal'
 
-onMounted(() => { document.title = 'About — BOSS Magazine PH' })
 useIntro('[data-intro]')
 useReveal('[data-reveal]')
 </script>

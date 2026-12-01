@@ -14,7 +14,7 @@ async function load() {
     articles.value = data.results ?? data
   } finally { loading.value = false }
 }
-onMounted(() => { document.title = 'Saved — BOSS Magazine PH'; load() })
+onMounted(() => { load() })
 
 useIntro('[data-intro]')
 useReveal('[data-reveal]')

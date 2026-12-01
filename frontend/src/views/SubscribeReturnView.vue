@@ -32,7 +32,7 @@ async function check() {
   timer = setTimeout(check, 2000)
 }
 
-onMounted(() => { document.title = 'Subscription — BOSS Magazine PH'; check() })
+onMounted(() => { check() })
 onUnmounted(() => clearTimeout(timer))
 </script>
 

@@ -12,11 +12,11 @@ const router = useRouter()
    both sides use (composables/useSide.js). */
 const side = useSide()
 
+/* One tab icon and one tab title per product, everywhere on that side.
+   Pages do not set their own titles. */
 const BRAND = {
-  boss:  { icon: '/boss-favicon.png', type: 'image/png', touch: '/boss-touch-icon.png',
-           title: 'BOSS Magazine PH' },
-  novus: { icon: '/favicon.svg', type: 'image/svg+xml', touch: '/favicon.svg',
-           title: 'NOVUS' },
+  boss:  { icon: '/boss-favicon.svg', touch: '/boss-touch-icon.png', title: 'BOSS Magazine' },
+  novus: { icon: '/favicon.svg',      touch: '/favicon.svg',         title: 'NOVUS' },
 }
 
 function link(rel) {
@@ -28,14 +28,14 @@ function link(rel) {
 watch(side, (s) => {
   const b = BRAND[s]
   const icon = link('icon')
-  icon.type = b.type
+  icon.type = 'image/svg+xml'
   icon.href = b.icon
   link('apple-touch-icon').href = b.touch
   document.documentElement.dataset.side = s
+  document.title = b.title
 }, { immediate: true })
 
-// Pages set their own title once mounted; this covers the ones that do not,
-// so the tab never shows the other product's name.
+// Kept in step on every navigation, so nothing can leave a stale title behind.
 router.afterEach(() => { document.title = BRAND[side.value].title })
 
 /* The storage notice is for the public magazine only. Staff work in the
