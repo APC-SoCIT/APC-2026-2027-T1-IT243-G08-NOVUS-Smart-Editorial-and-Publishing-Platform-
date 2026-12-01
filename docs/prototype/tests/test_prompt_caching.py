@@ -46,3 +46,28 @@ def test_instructions_are_a_cached_system_block(settings, monkeypatch):
     # Comfortably over Haiku 5.5's 512-token minimum (about 4 characters a token).
     assert len(services.EVAL_SYSTEM_PROMPT) / 4 > 600
     assert result["overall_score"] == 89
+
+
+@pytest.mark.django_db
+def test_the_answer_is_read_from_the_text_block_whatever_comes_first(settings, monkeypatch):
+    """A reply that opens with a non-text block (thinking) still parses."""
+    from apps.ai_eval import services
+
+    class Thinking:
+        type, text = "thinking", None
+
+    class Text:
+        type = "text"
+        text = json.dumps({"grammar_score": 80, "readability_score": 80, "overall_score": 80,
+                           "recommendation": "APPROVE", "summary": "Fine.",
+                           "suggestions": [], "fixes": []})
+
+    class Client(CapturingClient):
+        def create(self, **kwargs):
+            class Msg:
+                content, usage, stop_reason = [Thinking(), Text()], None, "end_turn"
+            return Msg()
+
+    settings.ANTHROPIC_API_KEY = "sk-ant-test"
+    monkeypatch.setattr("apps.ai_eval.services.anthropic.Anthropic", Client)
+    assert services.evaluate_article(Article(title="t", body="<p>b</p>"))["overall_score"] == 80

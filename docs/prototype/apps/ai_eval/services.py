@@ -163,7 +163,15 @@ def evaluate_article(article) -> dict:
                     getattr(usage, "input_tokens", 0), getattr(usage, "output_tokens", 0),
                     getattr(usage, "cache_creation_input_tokens", 0) or 0,
                     getattr(usage, "cache_read_input_tokens", 0) or 0)
-    text = message.content[0].text.strip()
+    # Newer models can return more than one content block (a thinking block
+    # before the answer, for instance), so the reply is every text block
+    # joined, not whatever happens to come first.
+    text = "".join(getattr(b, "text", None) or "" for b in message.content
+                   if getattr(b, "type", "text") == "text").strip()
+    if not text:
+        raise EvaluationError(
+            f"The model returned no text (stop_reason={getattr(message, 'stop_reason', None)}, "
+            f"blocks={[getattr(b, 'type', '?') for b in message.content]}).")
     text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 
     try:
