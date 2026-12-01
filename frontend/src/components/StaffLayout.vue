@@ -144,9 +144,13 @@ function signOut() {
         <div class="main-col">
           <slot />
         </div>
-        <aside v-if="$slots.rail" class="rail" aria-label="At a glance">
-          <slot name="rail" />
-        </aside>
+        <!-- A div, not an aside: the sidebar's aside styles would otherwise
+             make the rail a full-height navy column that scrolls away. -->
+        <div v-if="$slots.rail" class="rail-col" role="complementary" aria-label="At a glance">
+          <div class="rail">
+            <slot name="rail" />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -212,19 +216,23 @@ header p { margin: 4px 0 0; font-size: 13px; color: #8a97a8; }
 .out:hover { background: var(--nv-bg); border-color: var(--nv-text-faint); }
 
 .content { padding: var(--s-6) var(--s-7) var(--s-9); max-width: 1240px; }
-.content.railed { display: grid; grid-template-columns: minmax(0, 1fr) 300px;
-                  gap: var(--s-6); align-items: start; }
-.main-col { min-width: 0; }
-/* The rail scrolls with the page until it reaches the top, then holds.
-   Its own background stops the shell showing through the gaps between
-   panels, which read as a rendering fault rather than a design. */
-.rail { position: sticky; top: var(--s-6); align-self: start;
-        display: flex; flex-direction: column; gap: var(--s-3);
-        background: var(--nv-bg); }
+.content.railed { display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+                  align-items: start; }
+.main-col { min-width: 0; padding-right: var(--s-6); }
+/* The rail is its own column, set apart by a full-height divider, and its
+   panels stay in view while the list beside them scrolls. */
+.rail-col { align-self: stretch; border-left: 1px solid var(--nv-line);
+            padding-left: var(--s-6); }
+.rail { position: sticky; top: var(--s-6);
+        max-height: calc(100vh - 2 * var(--s-6)); overflow-y: auto;
+        display: flex; flex-direction: column; gap: var(--s-3); }
 
 @media (max-width: 1100px) {
   .content.railed { grid-template-columns: 1fr; }
-  .rail { position: static; }
+  .main-col { padding-right: 0; }
+  .rail-col { border-left: 0; border-top: 1px solid var(--nv-line);
+              padding: var(--s-5) 0 0; margin-top: var(--s-5); }
+  .rail { position: static; max-height: none; overflow: visible; }
 }
 
 @media (max-width: 780px) {
