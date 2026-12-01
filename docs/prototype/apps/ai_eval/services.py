@@ -5,12 +5,15 @@ system context diagram. Keeping it isolated here means swapping models, prompts,
 or providers never touches the editorial workflow code.
 """
 import json
+import logging
 
 import anthropic
 from django.conf import settings
 from django.utils.html import strip_tags
 
 from .fixes import clean_fixes
+
+logger = logging.getLogger(__name__)
 
 NOTE_TYPES = {"GRAMMAR", "TONE", "STRUCTURE", "FACTUAL"}
 PRIORITIES = {"LOW", "MEDIUM", "HIGH"}
@@ -40,6 +43,34 @@ only what is needed. Never propose fixes that change the argument, the \
 structure, facts, figures, names, quotations or the writer's voice; those \
 belong in suggestions. Return an empty list if the draft is clean or needs \
 rewriting rather than line edits.
+
+Scoring guide, so that the same draft scores the same way every time:
+- 85-100: publishable as it stands; at most a few mechanical slips.
+- 70-84: sound and clear; minor grammar or flow problems an editor would \
+fix in passing.
+- 40-69: the argument is there, but grammar, agreement or unclear sentences \
+get in the reader's way; line edits would fix it.
+- Below 40: no clear argument, structure or evidence yet; it needs rework \
+rather than line edits.
+grammar_score measures correctness: spelling, agreement, tense, punctuation \
+and sentence boundaries. readability_score measures how easily a general \
+magazine reader follows it: sentence length, paragraphing, transitions and \
+a clear opening. overall_score weighs both, with readability counting for a \
+little more, because a correct article nobody finishes has still failed.
+
+House conventions of a Philippine magazine, which are not errors:
+- Philippine English spellings and usage, and British or American spelling \
+used consistently.
+- Filipino and regional words used as they are (for example barako, \
+carinderia, jeepney, kababayan, pasalubong); do not translate, italicise \
+or correct them.
+- Taglish or Filipino inside a direct quotation: never correct a quotation.
+- Amounts in pesos written with the peso sign and numerals (₱199), \
+and figures over ten in numerals.
+- A standfirst written as a sentence fragment.
+Do flag: inconsistent spelling of the same word, names spelled two ways, \
+a figure given two different values, and sentences over about 40 words \
+that would read better split.
 
 note_type must be one of: GRAMMAR, TONE, STRUCTURE, FACTUAL
 priority must be one of: LOW, MEDIUM, HIGH
@@ -113,13 +144,25 @@ def evaluate_article(article) -> dict:
     message = client.messages.create(
         model=settings.ANTHROPIC_EVAL_MODEL,
         max_tokens=2200,  # room for quick fixes
-        system=EVAL_SYSTEM_PROMPT,
+        # Prompt caching. The instructions are identical on every call, so
+        # they are cached: a repeat within five minutes reads them at a tenth
+        # of the input price and starts answering sooner. Only the article
+        # (in messages) is new each time. Below the model's minimum prompt
+        # length the marker is ignored without error, so it is safe on any
+        # model; Haiku 5.5's minimum is 512 tokens, which this prompt exceeds.
+        system=[{"type": "text", "text": EVAL_SYSTEM_PROMPT,
+                 "cache_control": {"type": "ephemeral"}}],
         messages=[{
             "role": "user",
             "content": f"Title: {article.title}\n\n{strip_tags(article.body)}",
         }],
     )
     usage = getattr(message, "usage", None)
+    if usage is not None:
+        logger.info("Evaluation tokens: input=%s output=%s cache_write=%s cache_read=%s",
+                    getattr(usage, "input_tokens", 0), getattr(usage, "output_tokens", 0),
+                    getattr(usage, "cache_creation_input_tokens", 0) or 0,
+                    getattr(usage, "cache_read_input_tokens", 0) or 0)
     text = message.content[0].text.strip()
     text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 
