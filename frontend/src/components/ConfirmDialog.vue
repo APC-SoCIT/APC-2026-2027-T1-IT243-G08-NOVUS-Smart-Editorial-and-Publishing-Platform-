@@ -13,6 +13,8 @@ const props = defineProps({
   // When set, the user must type this exact word to proceed. Reserved for
   // irreversible actions such as publishing an issue.
   requireText: { type: String, default: '' },
+  // 'novus' for the workspace, 'boss' for the magazine (see useSide)
+  skin: { type: String, default: 'novus' },
 })
 const emit = defineEmits(['confirm', 'cancel'])
 
@@ -74,7 +76,7 @@ const canConfirm = computed(() =>
 
 <template>
   <transition name="fade">
-    <div v-if="open" class="scrim" @click.self="emit('cancel')">
+    <div v-if="open" class="scrim" :class="skin" @click.self="emit('cancel')">
       <div ref="box" class="box focus-trap" :class="tone"
            role="alertdialog" aria-modal="true"
            :aria-labelledby="`dlg-title`" :aria-describedby="`dlg-msg`">
@@ -132,4 +134,42 @@ h3 { margin: 0 0 9px; font-size: 17px; }
 .actions button:disabled { opacity: .45; cursor: not-allowed; }
 .fade-enter-active, .fade-leave-active { transition: opacity .2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* ---------- BOSS: the magazine's dialog ----------
+   An editorial card rather than a system prompt: square corners, a gold
+   rule, a serif question, the house gold button. Built only from --boss-*
+   tokens, so it follows whichever reader theme is on. */
+.scrim.boss { background: rgba(var(--boss-bg-rgb), .72); backdrop-filter: blur(6px);
+              font-family: var(--font-ui); }
+.boss .box { background: var(--boss-surface); color: var(--boss-text);
+             border: 1px solid var(--boss-line); border-top: 2px solid var(--boss-gold);
+             border-radius: 0; width: 460px; padding: 34px 34px 30px;
+             box-shadow: 0 30px 80px rgba(0,0,0,.45);
+             animation: boss-rise .35s var(--ease-out) both; }
+.boss .box.warn, .boss .box.danger { border-top-color: var(--boss-bad); }
+.boss h3 { font-family: var(--font-serif); font-weight: 500; font-size: 1.85rem;
+           line-height: 1.15; margin: 0 0 12px; color: var(--boss-text); text-wrap: balance; }
+.boss .msg { color: var(--boss-text-muted); font-size: 15px; }
+.boss .points { list-style: none; padding: 0; margin: 18px 0 0;
+                border-top: 1px solid var(--boss-line); }
+.boss .points li { position: relative; padding: 10px 0 10px 22px; font-size: 14px;
+                   color: var(--boss-text-muted); border-bottom: 1px solid var(--boss-line); }
+.boss .points li::before { content: ''; position: absolute; left: 4px; top: 18px;
+                           width: 6px; height: 6px; transform: rotate(45deg);
+                           background: var(--boss-gold); }
+.boss .typed label { color: var(--boss-text-muted); }
+.boss .typed b { color: var(--boss-gold); }
+.boss .typed input { background: var(--boss-surface-2); color: var(--boss-text);
+                     border: 1px solid var(--boss-line); border-radius: 0; }
+.boss .typed input:focus { outline: none; border-color: var(--boss-gold); }
+.boss .actions { flex-direction: row-reverse; justify-content: flex-start; margin-top: 28px; }
+.boss .actions button { flex: none; border-radius: 0; padding: 13px 24px; font-size: 14px; }
+.boss .go { background: var(--boss-gold); color: var(--boss-on-gold); }
+.boss .go:hover:not(:disabled) { background: var(--boss-gold-bright); }
+.boss .box.warn .go, .boss .box.danger .go { background: transparent; color: var(--boss-bad);
+                                             border: 1px solid var(--boss-bad); }
+.boss .cancel { background: transparent; border: 0; color: var(--boss-text-muted);
+                font-weight: 500; }
+.boss .cancel:hover { color: var(--boss-text); }
+@keyframes boss-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 </style>

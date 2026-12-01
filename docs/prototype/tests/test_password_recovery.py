@@ -58,7 +58,9 @@ class TestPasswordRecovery:
         u = make_user("reset@boss.ph", User.Role.WRITER, must_reset_password=True)
         forgot(api_client, "reset@boss.ph")
         raw = link_token()
-        assert api_client.post("/api/auth/password/reset/verify/", {"token": raw}, format="json").status_code == 200
+        v = api_client.post("/api/auth/password/reset/verify/", {"token": raw}, format="json")
+        # the verify reply says whose account it is, so the page can wear NOVUS or BOSS
+        assert v.status_code == 200 and v.data["staff"] is True
         r = reset(api_client, raw, "Fresh-start-pass-77")
         assert r.status_code == 200 and r.data["staff"] is True
         u.refresh_from_db()

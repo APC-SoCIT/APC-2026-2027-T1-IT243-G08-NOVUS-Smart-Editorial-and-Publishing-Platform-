@@ -1,0 +1,56 @@
+/* ============================================================
+   The magazine's skin for the account pages both products share:
+   forgot password, reset password and change password.
+
+   Those pages are written once, in the NOVUS workspace style. When a
+   reader is on them (useSide() === 'boss') their root gets .cp.boss and
+   these rules take over. Every selector starts with .cp.boss (main.cp.boss for the page itself),
+   which outranks each page's own scoped rule, so nothing here can leak into
+   the workspace.
+   ============================================================ */
+
+main.cp.boss { background: var(--boss-bg); color: var(--boss-text); font-family: var(--font-ui);
+           gap: var(--s-5); align-content: center; }
+
+.cp.boss .card { max-width: 440px; padding: var(--s-8) var(--s-7);
+                 background: var(--boss-surface); border: 1px solid var(--boss-line);
+                 border-top: 2px solid var(--boss-gold); border-radius: 0; }
+
+.cp.boss .eyebrow { font-family: var(--font-serif); font-style: italic; font-weight: 400;
+                    font-size: var(--t-lg); letter-spacing: 0; text-transform: none;
+                    color: var(--boss-gold); }
+.cp.boss h1 { font-family: var(--font-serif); font-weight: 500; font-size: 2.3rem;
+              line-height: 1.08; color: var(--boss-text); margin: 4px 0 12px; }
+.cp.boss .sub { color: var(--boss-text-muted); font-size: var(--t-sm); line-height: var(--lh-body); }
+
+.cp.boss label { font-size: var(--t-xs); font-weight: 500; letter-spacing: .02em;
+                 text-transform: none; color: var(--boss-text-muted); }
+.cp.boss input:not([type="checkbox"]) { height: 48px; border-radius: 0;
+                 background: var(--boss-surface-2); border: 1px solid var(--boss-line);
+                 color: var(--boss-text); }
+.cp.boss input:not([type="checkbox"]):focus { border-color: var(--boss-gold); box-shadow: none; }
+.cp.boss input[aria-invalid="true"] { border-color: var(--boss-bad); }
+.cp.boss input[type="checkbox"] { accent-color: var(--boss-gold); }
+.cp.boss .check { color: var(--boss-text-muted); }
+
+.cp.boss .rules { border-radius: 0; background: transparent; color: var(--boss-text-faint);
+                  border: 0; border-left: 2px solid var(--boss-gold-deep); padding-left: 26px; }
+.cp.boss .err { color: var(--boss-bad); }
+.cp.boss .ok { border-radius: 0; background: var(--boss-ok-bg); color: var(--boss-ok);
+               border: 1px solid var(--boss-ok-line); }
+.cp.boss .alert, .cp.boss .notice { border-radius: 0; background: var(--boss-bad-bg);
+               color: var(--boss-bad); border: 1px solid var(--boss-bad-line); }
+
+.cp.boss .primary { height: 50px; border-radius: 0; background: var(--boss-gold);
+                    color: var(--boss-on-gold); font-weight: 600;
+                    transition: background var(--dur-base) var(--ease-out); }
+.cp.boss .primary:hover:not(:disabled) { background: var(--boss-gold-bright); }
+.cp.boss .link { color: var(--boss-gold); }
+.cp.boss .link:hover { color: var(--boss-gold-bright); }
+
+/* the masthead above the card */
+.cp.boss .boss-top { width: 100%; max-width: 440px; display: flex; align-items: center;
+                     justify-content: space-between; }
+.cp.boss .boss-top img { height: 46px; width: auto; }
+.cp.boss .boss-top a.back { font-size: var(--t-sm); color: var(--boss-text-faint); }
+.cp.boss .boss-top a.back:hover { color: var(--boss-gold); }

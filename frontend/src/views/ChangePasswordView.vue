@@ -9,12 +9,14 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import { useSide } from '../composables/useSide'
 
 const HOME = { WRITER: '/writer', EDITOR: '/editor', PUBLISHER: '/publisher',
                GRAPHIC_DESIGNER: '/designer', ADMIN: '/editor', READER: '/read' }
 
 const auth = useAuthStore()
 const router = useRouter()
+const side = useSide()
 
 const current = ref('')
 const next = ref('')
@@ -71,7 +73,11 @@ function signOut() {
 </script>
 
 <template>
-  <main class="cp">
+  <main class="cp" :class="side">
+      <div v-if="side === 'boss'" class="boss-top">
+        <router-link to="/read" aria-label="BOSS Magazine PH home"><img src="/boss-logo.png" alt="BOSS Magazine PH" /></router-link>
+        <router-link to="/read" class="back">Back to the magazine</router-link>
+      </div>
     <form class="card" novalidate @submit.prevent="submit">
       <p class="eyebrow">Account security</p>
       <h1>Change your password</h1>

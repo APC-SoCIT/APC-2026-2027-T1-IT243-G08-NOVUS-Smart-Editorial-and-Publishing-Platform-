@@ -8,8 +8,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
+import { useSide } from '../composables/useSide'
 
 const route = useRoute()
+const side = useSide()
 const staff = computed(() => route.query.staff === '1')
 const signInPath = computed(() => (staff.value ? '/staff/login' : '/login'))
 
@@ -41,7 +43,11 @@ async function submit() {
 </script>
 
 <template>
-  <main class="cp">
+  <main class="cp" :class="side">
+      <div v-if="side === 'boss'" class="boss-top">
+        <router-link to="/read" aria-label="BOSS Magazine PH home"><img src="/boss-logo.png" alt="BOSS Magazine PH" /></router-link>
+        <router-link to="/read" class="back">Back to the magazine</router-link>
+      </div>
     <form class="card" novalidate @submit.prevent="submit">
       <p class="eyebrow">Account security</p>
       <h1>Reset your password</h1>
