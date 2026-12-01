@@ -31,13 +31,18 @@ const form = ref({ number: '', title: '', target_release_date: '',
 const pendingArticle = ref(null)
 const confirmCreate = ref(false)
 
-const prep = computed(() => issues.value.filter(i =>
+// Unpublished issues split by readiness: what can go out now sits apart
+// from what is still being put together.
+const unpublished = computed(() => issues.value.filter(i =>
   !['PUBLISHED', 'ARCHIVED'].includes(i.status)))
-const ready = computed(() => prep.value.filter(i => i.is_ready))
+const ready = computed(() => unpublished.value.filter(i => i.is_ready))
+const prep = computed(() => unpublished.value.filter(i => !i.is_ready))
+const issueRows = computed(() => (tab.value === 'ready' ? ready.value : prep.value))
 const live = computed(() => issues.value.filter(i => i.status === 'PUBLISHED'))
 
 const TABS = computed(() => [
   { key: 'signoff', label: 'Needs sign-off', count: signoff.value.length },
+  { key: 'ready',  label: 'Ready to publish', count: ready.value.length },
   { key: 'prep',   label: 'In preparation', count: prep.value.length },
   { key: 'single', label: 'Single articles', count: standalone.value.length },
   { key: 'live',   label: 'Published',      count: live.value.length },
@@ -161,9 +166,11 @@ const pct = (i) => i.total_articles
       </ul>
     </template>
 
-    <!-- issues in preparation -->
-    <template v-else-if="tab === 'prep'">
-      <UiEmpty v-if="!prep.length" icon="□" title="No issues in preparation"
+    <!-- issues ready to publish, and issues still in preparation -->
+    <template v-else-if="tab === 'prep' || tab === 'ready'">
+      <UiEmpty v-if="tab === 'ready' && !ready.length" icon="✓" title="No issue is ready yet"
+               body="An issue is ready once it has its minimum number of articles, every one approved, and an approved digital edition." />
+      <UiEmpty v-else-if="tab === 'prep' && !prep.length" icon="□" title="No issues in preparation"
                body="Create an issue, then an editor assigns approved articles to it.">
         <template #action>
           <UiButton variant="primary" @click="newOpen = true">Create an issue</UiButton>
@@ -171,7 +178,7 @@ const pct = (i) => i.total_articles
       </UiEmpty>
 
       <ul v-else class="rows">
-        <li v-for="i in prep" :key="i.id" class="issue" tabindex="0" role="button"
+        <li v-for="i in issueRows" :key="i.id" class="issue" tabindex="0" role="button"
             @click="router.push(`/publisher/issue/${i.id}`)"
             @keyup.enter="router.push(`/publisher/issue/${i.id}`)">
           <div class="itop">
@@ -355,7 +362,8 @@ const pct = (i) => i.total_articles
          border-radius: var(--r-md); font-size: 15px; margin: 0 0 var(--s-4); }
 
 .toolbar { margin-bottom: var(--s-5); }
-.tabs { display: flex; gap: var(--s-1); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.tabs button { white-space: nowrap; }
 .tabs button { display: inline-flex; align-items: center; gap: 8px;
                background: none; border: 0; border-radius: var(--r-sm);
                padding: 10px 16px; font-size: 15px; font-weight: 500;
