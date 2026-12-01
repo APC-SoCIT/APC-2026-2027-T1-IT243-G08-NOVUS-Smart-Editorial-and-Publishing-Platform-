@@ -1,10 +1,8 @@
 <script setup>
-import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import BossShell from '../components/BossShell.vue'
 
 const route = useRoute()
-onMounted(() => { document.title = 'Page not found — BOSS Magazine PH' })
 </script>
 
 <template>

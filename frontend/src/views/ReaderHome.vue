@@ -100,15 +100,11 @@ const monthYear = (d) => d ? new Date(d).toLocaleDateString('en-PH',
   { month: 'long', year: 'numeric' }) : ''
 
 onMounted(() => {
-  document.title = allMode.value ? 'All stories — BOSS Magazine PH' : 'BOSS Magazine PH'
   load()
   loadIssues()
   loadPlans()
 })
-watch(allMode, (v) => {
-  document.title = v ? 'All stories — BOSS Magazine PH' : 'BOSS Magazine PH'
-  window.scrollTo({ top: 0 })
-})
+watch(allMode, () => window.scrollTo({ top: 0 }))
 </script>
 
 <template>

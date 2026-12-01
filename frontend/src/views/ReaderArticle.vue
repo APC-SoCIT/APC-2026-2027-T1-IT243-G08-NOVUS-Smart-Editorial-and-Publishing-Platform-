@@ -19,7 +19,6 @@ async function load() {
   try {
     const { data } = await api.get(`/content/articles/${route.params.id}/`)
     article.value = data
-    document.title = `${data.title} — BOSS Magazine PH`
   } catch { missing.value = true }
   finally { loading.value = false }
 }

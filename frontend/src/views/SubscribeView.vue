@@ -29,7 +29,6 @@ const until = computed(() => {
 })
 
 onMounted(async () => {
-  document.title = 'Subscribe — BOSS Magazine PH'
   if (auth.isAuthenticated && !auth.user) auth.fetchUser()
   const { data } = await api.get('/payments/plans/')
   plans.value = data.plans

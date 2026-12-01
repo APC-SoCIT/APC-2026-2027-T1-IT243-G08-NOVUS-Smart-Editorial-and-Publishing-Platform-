@@ -21,7 +21,7 @@ async function load() {
   const { data } = await api.get('/payments/subscription/')
   info.value = data
 }
-onMounted(() => { document.title = 'Subscription — BOSS Magazine PH'; load() })
+onMounted(() => { load() })
 
 async function cancel() {
   busy.value = true

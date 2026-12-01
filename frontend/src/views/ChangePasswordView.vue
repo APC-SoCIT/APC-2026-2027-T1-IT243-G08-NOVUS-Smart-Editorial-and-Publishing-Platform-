@@ -30,7 +30,6 @@ const forced = computed(() => !!auth.user?.must_change_password)
 const mismatch = computed(() => !!confirm.value && next.value !== confirm.value)
 
 onMounted(async () => {
-  document.title = 'Change your password'
   if (!auth.user) { try { await auth.fetchUser() } catch { /* the guard handles it */ } }
 })
 

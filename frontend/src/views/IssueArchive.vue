@@ -8,7 +8,6 @@ const issues = ref([])
 const loading = ref(true)
 
 onMounted(async () => {
-  document.title = 'All Issues — BOSS Magazine PH'
   try {
     const { data } = await api.get('/content/issues/')
     issues.value = data.results ?? data
