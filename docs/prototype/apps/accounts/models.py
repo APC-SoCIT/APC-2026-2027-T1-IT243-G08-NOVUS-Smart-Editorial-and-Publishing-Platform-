@@ -54,7 +54,7 @@ class User(AbstractUser):
         WRITER = "WRITER", "Writer"
         EDITOR = "EDITOR", "Editor"
         PUBLISHER = "PUBLISHER", "Publisher"
-        GRAPHIC_DESIGNER = "GRAPHIC_DESIGNER", "Graphics Designer"
+        GRAPHIC_DESIGNER = "GRAPHIC_DESIGNER", "Graphic Designer"
         ADMIN = "ADMIN", "Admin"
 
     username = None  # login is by email, not username

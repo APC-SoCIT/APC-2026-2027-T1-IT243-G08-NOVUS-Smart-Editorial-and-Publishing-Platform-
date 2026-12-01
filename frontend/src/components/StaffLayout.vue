@@ -31,7 +31,7 @@ const NAV = {
     { to: '/reports', label: 'Reports' },
   ],
   PUBLISHER: [
-    { to: '/publisher', label: 'Pipeline' },
+    { to: '/publisher', label: 'Publishing' },
     { to: '/articles', label: 'All articles' },
     { to: '/calendar', label: 'Calendar' },
     { to: '/archive', label: 'Archive' },
