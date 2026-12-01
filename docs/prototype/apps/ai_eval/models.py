@@ -5,6 +5,10 @@ from apps.common.models import TimeStampedModel
 from apps.editorial.models import Article
 
 
+def default_model():
+    return settings.ANTHROPIC_EVAL_MODEL
+
+
 class ArticleEvaluation(TimeStampedModel):
     """UC-1.11 Generate Article Evaluation. One row per evaluation run — an
     article can be evaluated more than once (each resubmission after a
@@ -46,7 +50,9 @@ class ArticleEvaluation(TimeStampedModel):
     fixes = models.JSONField(default=list, blank=True)
 
     raw_response = models.JSONField(default=dict, blank=True)
-    ai_model = models.CharField(max_length=50, default="claude-haiku-4-5-20251001")
+    # Follows the configured model, so the default never drifts from what
+    # services.py actually calls (it always sets this explicitly anyway).
+    ai_model = models.CharField(max_length=50, default=default_model)
 
     content_hash = models.CharField(
         max_length=64, blank=True, db_index=True,
