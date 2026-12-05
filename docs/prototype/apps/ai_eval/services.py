@@ -1,0 +1,252 @@
+"""
+UC-1.5 Generate Article Evaluation — the only place that talks to the Anthropic
+API. Returns both a numeric assessment and a narrative editorial brief, per the
+system context diagram. Keeping it isolated here means swapping models, prompts,
+or providers never touches the editorial workflow code.
+"""
+import json
+import logging
+
+import anthropic
+from django.conf import settings
+from django.utils.html import strip_tags
+
+from .fixes import clean_fixes
+
+logger = logging.getLogger(__name__)
+
+NOTE_TYPES = {"GRAMMAR", "TONE", "STRUCTURE", "FACTUAL"}
+PRIORITIES = {"LOW", "MEDIUM", "HIGH"}
+
+EVAL_SYSTEM_PROMPT = """You are an editorial quality evaluator for BOSS \
+Magazine PH, a Filipino lifestyle publication covering fashion, culture, \
+modern trends, business, and society.
+
+Assess the submitted article draft and return a numeric assessment, \
+actionable editorial feedback, and quick fixes.
+
+Scoring: grammar and readability 0-100 each, plus an overall score 0-100. \
+Recommend REJECT only for serious grammar or readability problems, not for \
+editorial taste.
+
+Feedback: write a 2-3 sentence summary of the piece's strengths and \
+weaknesses, then list 0-5 concrete suggestions. Each suggestion names the \
+section it applies to, its type, a specific instruction the writer can act \
+on, and a priority. Do not invent problems; return an empty list if the \
+draft is clean.
+
+Quick fixes: for purely mechanical problems only - spelling, grammar, \
+agreement, punctuation, or a single unclear sentence - propose up to 8 exact \
+edits. "original" must be copied character for character from the article, \
+be at most one sentence, and appear only once in it. "replacement" changes \
+only what is needed. Never propose fixes that change the argument, the \
+structure, facts, figures, names, quotations or the writer's voice; those \
+belong in suggestions. Return an empty list if the draft is clean or needs \
+rewriting rather than line edits.
+
+Scoring guide, so that the same draft scores the same way every time:
+- 85-100: publishable as it stands; at most a few mechanical slips.
+- 70-84: sound and clear; minor grammar or flow problems an editor would \
+fix in passing.
+- 40-69: the argument is there, but grammar, agreement or unclear sentences \
+get in the reader's way; line edits would fix it.
+- Below 40: no clear argument, structure or evidence yet; it needs rework \
+rather than line edits.
+grammar_score measures correctness: spelling, agreement, tense, punctuation \
+and sentence boundaries. readability_score measures how easily a general \
+magazine reader follows it: sentence length, paragraphing, transitions and \
+a clear opening. overall_score weighs both, with readability counting for a \
+little more, because a correct article nobody finishes has still failed.
+
+House conventions of a Philippine magazine, which are not errors:
+- Philippine English spellings and usage, and British or American spelling \
+used consistently.
+- Filipino and regional words used as they are (for example barako, \
+carinderia, jeepney, kababayan, pasalubong); do not translate, italicise \
+or correct them.
+- Taglish or Filipino inside a direct quotation: never correct a quotation.
+- Amounts in pesos written with the peso sign and numerals (₱199), \
+and figures over ten in numerals.
+- A standfirst written as a sentence fragment.
+Do flag: inconsistent spelling of the same word, names spelled two ways, \
+a figure given two different values, and sentences over about 40 words \
+that would read better split.
+
+note_type must be one of: GRAMMAR, TONE, STRUCTURE, FACTUAL
+priority must be one of: LOW, MEDIUM, HIGH
+fix note_type must be one of: GRAMMAR, TONE
+
+Respond with ONLY a JSON object, no other text, no markdown fences:
+{"grammar_score": <int>, "readability_score": <int>, "overall_score": <int>,
+ "recommendation": "APPROVE" | "REJECT",
+ "summary": "<2-3 sentences>",
+ "suggestions": [
+   {"section": "<section name>", "note_type": "<type>",
+    "instruction": "<specific, actionable>", "priority": "<priority>"}
+ ],
+ "fixes": [
+   {"original": "<exact text>", "replacement": "<corrected text>",
+    "reason": "<one short sentence>", "note_type": "GRAMMAR" | "TONE"}
+ ]}"""
+
+
+class EvaluationError(Exception):
+    """Raised when Claude's response can't be parsed into a valid verdict."""
+
+
+class EvaluationUnavailable(EvaluationError):
+    """No assessment can be obtained. The gate treats this as an absence, not
+    a score of zero: the article goes to review with the absence stated."""
+
+
+def _clean_suggestions(raw):
+    """Keep only well-formed suggestions. A malformed entry is dropped rather
+    than failing the whole evaluation — a partial brief is more useful to an
+    Editor than none."""
+    out = []
+    for s in (raw or [])[:5]:
+        if not isinstance(s, dict):
+            continue
+        instruction = str(s.get("instruction", "")).strip()
+        if not instruction:
+            continue
+        note_type = str(s.get("note_type", "")).upper()
+        priority = str(s.get("priority", "")).upper()
+        out.append({
+            "section": str(s.get("section", "")).strip()[:100],
+            "note_type": note_type if note_type in NOTE_TYPES else "STRUCTURE",
+            "instruction": instruction[:500],
+            "priority": priority if priority in PRIORITIES else "MEDIUM",
+        })
+    return out
+
+
+def evaluate_article(article) -> dict:
+    """Returns a dict matching ArticleEvaluation's evaluated fields, ready to
+    unpack into ArticleEvaluation.objects.create(article=article, **result)."""
+
+    # With no credential there is no assessment to give. Returning a zero
+    # would fail every draft at the gate; raising lets submission route it
+    # to review with the absence stated instead.
+    if not settings.ANTHROPIC_API_KEY or "placeholder" in settings.ANTHROPIC_API_KEY:
+        raise EvaluationUnavailable("No evaluation credential is configured.")
+
+    # NFR-02: an answer within 30 seconds, or manual review. The SDK's own
+    # default is ten minutes with two retries, which would hold the writer's
+    # request open long after the web server has given up on it. One attempt
+    # with a hard limit keeps the whole submission inside the bound; a
+    # timeout raises, and submit() routes the article to review unassessed.
+    client = anthropic.Anthropic(
+        api_key=settings.ANTHROPIC_API_KEY,
+        timeout=settings.AI_TIMEOUT_SECONDS,
+        max_retries=0,
+    )
+    message = client.messages.create(
+        model=settings.ANTHROPIC_EVAL_MODEL,
+        max_tokens=2200,  # room for quick fixes
+        # Prompt caching. The instructions are identical on every call, so
+        # they are cached: a repeat within five minutes reads them at a tenth
+        # of the input price and starts answering sooner. Only the article
+        # (in messages) is new each time. Below the model's minimum prompt
+        # length the marker is ignored without error, so it is safe on any
+        # model; Haiku 5.5's minimum is 512 tokens, which this prompt exceeds.
+        system=[{"type": "text", "text": EVAL_SYSTEM_PROMPT,
+                 "cache_control": {"type": "ephemeral"}}],
+        messages=[{
+            "role": "user",
+            "content": f"Title: {article.title}\n\n{strip_tags(article.body)}",
+        }],
+    )
+    usage = getattr(message, "usage", None)
+    if usage is not None:
+        logger.info("Evaluation tokens: input=%s output=%s cache_write=%s cache_read=%s",
+                    getattr(usage, "input_tokens", 0), getattr(usage, "output_tokens", 0),
+                    getattr(usage, "cache_creation_input_tokens", 0) or 0,
+                    getattr(usage, "cache_read_input_tokens", 0) or 0)
+    # Newer models can return more than one content block (a thinking block
+    # before the answer, for instance), so the reply is every text block
+    # joined, not whatever happens to come first.
+    text = "".join(getattr(b, "text", None) or "" for b in message.content
+                   if getattr(b, "type", "text") == "text").strip()
+    if not text:
+        raise EvaluationError(
+            f"The model returned no text (stop_reason={getattr(message, 'stop_reason', None)}, "
+            f"blocks={[getattr(b, 'type', '?') for b in message.content]}).")
+    text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+
+    try:
+        parsed = json.loads(text)
+        return {
+            "grammar_score": max(0, min(100, int(parsed["grammar_score"]))),
+            "readability_score": max(0, min(100, int(parsed["readability_score"]))),
+            "overall_score": max(0, min(100, int(parsed["overall_score"]))),
+            "recommendation": parsed["recommendation"],
+            "summary": str(parsed.get("summary", "")).strip(),
+            "suggestions": _clean_suggestions(parsed.get("suggestions")),
+            "fixes": clean_fixes(parsed.get("fixes"), article.body),
+            "raw_response": parsed,
+            "ai_model": settings.ANTHROPIC_EVAL_MODEL,
+            # Recorded per assessment so the monthly cost is answerable from
+            # the data rather than estimated from the call count.
+            "input_tokens": getattr(usage, "input_tokens", 0) if usage else 0,
+            "output_tokens": getattr(usage, "output_tokens", 0) if usage else 0,
+        }
+    except (json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
+        raise EvaluationError(f"Could not parse Claude's evaluation: {text!r}") from exc
+
+
+CATEGORY_SYSTEM_PROMPT = """You file story ideas for BOSS Magazine PH, a \
+Filipino lifestyle publication, into the magazine's sections.
+
+You are given a topic an editor wants written, possibly an angle, and the \
+list of sections. Choose the ONE section the finished article belongs in. \
+Judge by what the article is about, not by single words in it: "Leadership \
+lessons from a carinderia owner" is Leadership, "Best carinderias in Quezon \
+City" is Life. Use only a section name from the list, spelled exactly as \
+given. If no section fits, return an empty string for category.
+
+Respond with ONLY a JSON object, no other text, no markdown fences:
+{"category": "<a section name from the list, or empty>", \
+"reason": "<one short sentence>"}"""
+
+
+def suggest_category(topic, brief, names) -> dict:
+    """The section a planned article belongs in, chosen from names.
+
+    Returns {"category": <one of names, or "">, "reason": <str>}. Raises
+    EvaluationUnavailable when there is no credential and EvaluationError
+    when the reply can't be used; the caller then leaves the choice to the
+    editor. Whatever the model says, only a name from the list comes back.
+    """
+    if not settings.ANTHROPIC_API_KEY or "placeholder" in settings.ANTHROPIC_API_KEY:
+        raise EvaluationUnavailable("No evaluation credential is configured.")
+    if not names:
+        return {"category": "", "reason": ""}
+
+    client = anthropic.Anthropic(
+        api_key=settings.ANTHROPIC_API_KEY,
+        timeout=settings.AI_SUGGEST_TIMEOUT_SECONDS,
+        max_retries=0,
+    )
+    sections = "\n".join(f"- {n}" for n in names)
+    angle = f"\nAngle: {brief.strip()[:1000]}" if (brief or "").strip() else ""
+    message = client.messages.create(
+        model=settings.ANTHROPIC_EVAL_MODEL,
+        max_tokens=150,
+        system=CATEGORY_SYSTEM_PROMPT,
+        messages=[{"role": "user",
+                   "content": f"Sections:\n{sections}\n\nTopic: {topic.strip()[:300]}{angle}"}],
+    )
+    text = "".join(getattr(b, "text", None) or "" for b in message.content
+                   if getattr(b, "type", "text") == "text").strip()
+    text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    try:
+        parsed = json.loads(text)
+        picked = str(parsed.get("category", "")).strip()
+        reason = str(parsed.get("reason", "")).strip()[:200]
+    except (json.JSONDecodeError, AttributeError) as exc:
+        raise EvaluationError(f"Could not parse the category suggestion: {text!r}") from exc
+    # Match the list ignoring case; anything not on it is no suggestion.
+    by_lower = {n.lower(): n for n in names}
+    category = by_lower.get(picked.lower(), "")
+    return {"category": category, "reason": reason if category else ""}
