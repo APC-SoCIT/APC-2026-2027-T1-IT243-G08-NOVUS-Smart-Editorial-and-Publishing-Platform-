@@ -193,3 +193,60 @@ def evaluate_article(article) -> dict:
         }
     except (json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
         raise EvaluationError(f"Could not parse Claude's evaluation: {text!r}") from exc
+
+
+CATEGORY_SYSTEM_PROMPT = """You file story ideas for BOSS Magazine PH, a \
+Filipino lifestyle publication, into the magazine's sections.
+
+You are given a topic an editor wants written, possibly an angle, and the \
+list of sections. Choose the ONE section the finished article belongs in. \
+Judge by what the article is about, not by single words in it: "Leadership \
+lessons from a carinderia owner" is Leadership, "Best carinderias in Quezon \
+City" is Life. Use only a section name from the list, spelled exactly as \
+given. If no section fits, return an empty string for category.
+
+Respond with ONLY a JSON object, no other text, no markdown fences:
+{"category": "<a section name from the list, or empty>", \
+"reason": "<one short sentence>"}"""
+
+
+def suggest_category(topic, brief, names) -> dict:
+    """The section a planned article belongs in, chosen from names.
+
+    Returns {"category": <one of names, or "">, "reason": <str>}. Raises
+    EvaluationUnavailable when there is no credential and EvaluationError
+    when the reply can't be used; the caller then leaves the choice to the
+    editor. Whatever the model says, only a name from the list comes back.
+    """
+    if not settings.ANTHROPIC_API_KEY or "placeholder" in settings.ANTHROPIC_API_KEY:
+        raise EvaluationUnavailable("No evaluation credential is configured.")
+    if not names:
+        return {"category": "", "reason": ""}
+
+    client = anthropic.Anthropic(
+        api_key=settings.ANTHROPIC_API_KEY,
+        timeout=settings.AI_SUGGEST_TIMEOUT_SECONDS,
+        max_retries=0,
+    )
+    sections = "\n".join(f"- {n}" for n in names)
+    angle = f"\nAngle: {brief.strip()[:1000]}" if (brief or "").strip() else ""
+    message = client.messages.create(
+        model=settings.ANTHROPIC_EVAL_MODEL,
+        max_tokens=150,
+        system=CATEGORY_SYSTEM_PROMPT,
+        messages=[{"role": "user",
+                   "content": f"Sections:\n{sections}\n\nTopic: {topic.strip()[:300]}{angle}"}],
+    )
+    text = "".join(getattr(b, "text", None) or "" for b in message.content
+                   if getattr(b, "type", "text") == "text").strip()
+    text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    try:
+        parsed = json.loads(text)
+        picked = str(parsed.get("category", "")).strip()
+        reason = str(parsed.get("reason", "")).strip()[:200]
+    except (json.JSONDecodeError, AttributeError) as exc:
+        raise EvaluationError(f"Could not parse the category suggestion: {text!r}") from exc
+    # Match the list ignoring case; anything not on it is no suggestion.
+    by_lower = {n.lower(): n for n in names}
+    category = by_lower.get(picked.lower(), "")
+    return {"category": category, "reason": reason if category else ""}

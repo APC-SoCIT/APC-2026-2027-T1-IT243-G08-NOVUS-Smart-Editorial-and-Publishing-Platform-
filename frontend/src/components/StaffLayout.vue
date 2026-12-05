@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import NotificationBell from './NotificationBell.vue'
+import PendingActions from './PendingActions.vue'
 import ThemeToggle from './ThemeToggle.vue'
 
 const props = defineProps({
@@ -134,6 +135,7 @@ function signOut() {
         </div>
         <div class="hactions">
           <slot name="action" />
+          <PendingActions />
           <NotificationBell />
           <ThemeToggle />
           <button class="out" @click="signOut">Sign out</button>

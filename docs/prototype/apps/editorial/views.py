@@ -1133,7 +1133,7 @@ class CategoryViewSet(viewsets.GenericViewSet):
     serializer_class = CategorySerializer
 
     def get_permissions(self):
-        if self.action == "create":
+        if self.action in ("create", "suggest"):
             return [role_permission("EDITOR")()]
         # Staff only: readers filter by the categories on published articles.
         return [role_permission("WRITER", "EDITOR", "PUBLISHER", "GRAPHIC_DESIGNER")()]
@@ -1171,3 +1171,28 @@ class CategoryViewSet(viewsets.GenericViewSet):
             cat = categories.find(name)
         cat.article_count = 0
         return Response(CategorySerializer(cat).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["post"])
+    def suggest(self, request):
+        """POST categories/suggest/ {topic, brief}: the section the AI would
+        file this topic under, for the assign form to fill in. The editor can
+        change it. When the AI is off, slow or unclear the answer is simply
+        no suggestion (available: false), never an error the form must handle.
+        """
+        from apps.ai_eval.services import EvaluationError, suggest_category
+
+        topic = " ".join(str(request.data.get("topic", "")).split())
+        brief = str(request.data.get("brief", ""))
+        if len(topic) < 3:
+            return Response({"topic": ["Type a topic first."]},
+                            status=status.HTTP_400_BAD_REQUEST)
+        names = list(Category.objects.filter(is_active=True)
+                     .order_by("name").values_list("name", flat=True))
+        try:
+            result = suggest_category(topic, brief, names)
+        except EvaluationError:
+            return Response({"category": "", "reason": "", "available": False})
+        except Exception:  # timeout, network, rate limit: the editor picks instead
+            logger.warning("Category suggestion failed", exc_info=True)
+            return Response({"category": "", "reason": "", "available": False})
+        return Response({**result, "available": True})

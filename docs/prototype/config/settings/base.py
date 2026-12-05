@@ -160,6 +160,9 @@ ANTHROPIC_EVAL_MODEL = env("ANTHROPIC_EVAL_MODEL", default="claude-haiku-5-5")
 # NFR-02 allows 30 seconds from submission to an answer. The model call gets
 # most of it; the rest covers saving the draft and recording the result.
 AI_TIMEOUT_SECONDS = env.int("AI_TIMEOUT_SECONDS", default=25)
+# The category suggestion on the assign form is a convenience: if it is not
+# back quickly the editor simply picks one, so it gets a much shorter limit.
+AI_SUGGEST_TIMEOUT_SECONDS = env.int("AI_SUGGEST_TIMEOUT_SECONDS", default=8)
 
 # PayRex (UC-4.3). Test keys start sk_test_; nothing is charged with them.
 # The webhook secret signs every payment notification (see payments/payrex.py).
