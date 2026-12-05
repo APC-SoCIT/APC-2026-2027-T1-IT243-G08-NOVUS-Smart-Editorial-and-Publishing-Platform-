@@ -3,6 +3,10 @@ import { ref, onMounted, computed } from 'vue'
 import api from '../services/api'
 import StaffLayout from '../components/StaffLayout.vue'
 import ChartCard from '../components/charts/ChartCard.vue'
+import ReportStat from '../components/ReportStat.vue'
+import { useAuthStore } from '../stores/auth'
+
+const auth = useAuthStore()
 
 const tab = ref('evaluation')
 const days = ref(90)
@@ -10,12 +14,20 @@ const data = ref({})
 const loading = ref(true)
 const error = ref('')
 
-const TABS = [
+const exporting = ref(false)
+
+// Revenue is for the publisher and administrators (UC-3.1 E1); an editor
+// is not shown a tab that can only refuse them.
+const TABS = computed(() => [
   { key: 'evaluation', label: 'AI evaluation' },
   { key: 'pipeline', label: 'Editorial pipeline' },
   { key: 'production', label: 'Production' },
-  { key: 'revenue', label: 'Subscriptions' },
-]
+  ...(['PUBLISHER', 'ADMIN'].includes(auth.role)
+    ? [{ key: 'revenue', label: 'Subscriptions' }] : []),
+])
+const prev = computed(() => data.value.previous || {})
+const periodText = computed(() =>
+  `Last ${days.value} days, compared with the ${days.value} days before`)
 
 async function load() {
   loading.value = true
@@ -94,29 +106,37 @@ const writerChart = computed(() => {
 const maxBand = computed(() =>
   Math.max(1, ...(data.value.distribution || []).map(b => b.count)))
 
-function exportCsv() {
-  const d = data.value
-  const rows = [['Report', tab.value], ['Window (days)', d.window_days], []]
-  Object.entries(d).forEach(([k, v]) => {
-    if (typeof v !== 'object' || v === null) rows.push([k, v])
-  })
-  const csv = rows.map(r => r.join(',')).join('\n')
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `novus-${tab.value}-report.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+/* Every report the person may see, as one Excel workbook with all its
+   tables and the previous period beside each figure. */
+async function exportExcel() {
+  exporting.value = true
+  error.value = ''
+  try {
+    const res = await api.get('/reports/export/', { params: { days: days.value }, responseType: 'blob' })
+    const name = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '')?.[1]
+      || `NOVUS-reports-last-${days.value}-days.xlsx`
+    const url = URL.createObjectURL(res.data)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    error.value = 'Could not export the reports.'
+  } finally { exporting.value = false }
 }
+
+function printReport() { window.print() }
 
 const pct = (n, total) => total ? Math.round((n / total) * 100) : 0
 const peso = (c) => '₱' + ((c || 0) / 100).toLocaleString('en-PH')
+const pctText = (v) => `${v}%`
 const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
 </script>
 
 <template>
-  <StaffLayout title="Reports" subtitle="Pipeline, evaluation, and subscription figures">
-    <div class="controls">
+  <StaffLayout title="Reports" :subtitle="periodText">
+    <div class="controls no-print">
       <div class="tabs">
         <button v-for="t in TABS" :key="t.key"
                 :class="{ on: tab === t.key }" @click="pick(t.key)">
@@ -128,9 +148,13 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
         <option :value="90">Last 90 days</option>
         <option :value="365">Last year</option>
       </select>
-      <button class="csv" @click="exportCsv">Export CSV</button>
+      <button class="csv" :disabled="exporting" @click="exportExcel">
+        {{ exporting ? 'Exporting…' : 'Export to Excel' }}
+      </button>
+      <button class="csv" @click="printReport">Print / Save as PDF</button>
     </div>
 
+    <h2 class="print-only">NOVUS · {{ TABS.find(t => t.key === tab)?.label }} report · {{ periodText }}</h2>
     <p v-if="error" class="err" role="alert">{{ error }}</p>
     <p v-else-if="loading">Loading…</p>
 
@@ -142,10 +166,12 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
       </div>
 
       <div class="stats">
-        <div class="stat"><b>{{ data.total_evaluations }}</b><span>EVALUATIONS</span></div>
-        <div class="stat ok"><b>{{ data.pass_rate ?? '—' }}%</b><span>PASS RATE</span></div>
-        <div class="stat"><b>{{ data.averages?.overall ?? '—' }}</b><span>AVG SCORE</span></div>
-        <div class="stat warn"><b>{{ data.override_rate ?? '—' }}%</b><span>OVERRIDE RATE</span></div>
+        <ReportStat label="Evaluations" :value="data.total_evaluations" :previous="prev.total_evaluations" />
+        <ReportStat label="Pass rate" tone="ok" unit="%" :format="pctText"
+                    :value="data.pass_rate" :previous="prev.pass_rate" />
+        <ReportStat label="Avg score" :value="data.averages?.overall" :previous="prev.avg_overall" />
+        <ReportStat label="Override rate" tone="warn" unit="%" :format="pctText" higher-is-worse
+                    :value="data.override_rate" :previous="prev.override_rate" />
       </div>
 
       <ChartCard
@@ -195,24 +221,44 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
     <!-- pipeline -->
     <template v-else-if="tab === 'pipeline'">
       <div class="stats">
-        <div class="stat"><b>{{ data.total }}</b><span>ARTICLES</span></div>
-        <div class="stat ok"><b>{{ data.published }}</b><span>PUBLISHED</span></div>
-        <div class="stat bad"><b>{{ data.overdue_now }}</b><span>OVERDUE</span></div>
-        <div class="stat"><b>{{ data.avg_turnaround_days ?? '—' }}</b><span>AVG DAYS</span></div>
+        <ReportStat label="Articles started" :value="data.total" :previous="prev.total" />
+        <ReportStat label="Published" tone="ok" :value="data.published" :previous="prev.published" />
+        <ReportStat label="Withdrawn" higher-is-worse :value="data.withdrawn" :previous="prev.withdrawn" />
+        <ReportStat label="Avg days to publish" higher-is-worse
+                    :value="data.avg_turnaround_days" :previous="prev.avg_turnaround_days" />
+        <ReportStat label="Overdue" :tone="data.overdue_now ? 'bad' : ''" scope="now" :value="data.overdue_now" />
       </div>
 
       <ChartCard
         title="Articles by status"
-        caption="Where work currently sits in the pipeline."
+        caption="Articles started in this period, by where they are now."
         type="bar"
         :series="statusChart.series"
         :options="statusChart.options"
         :description="`Horizontal bar chart of ${data.total} articles grouped by workflow status.`" />
 
       <div class="card">
+        <h4>By category</h4>
+        <p v-if="!data.categories?.length" class="muted">No articles in this period.</p>
+        <table v-else>
+          <thead><tr><th>Category</th><th>Started</th><th>Published</th><th>Avg AI score</th></tr></thead>
+          <tbody>
+            <tr v-for="c in data.categories" :key="c.category">
+              <td>{{ c.category }}</td>
+              <td class="c">{{ c.articles }}</td>
+              <td class="c">{{ c.published }}</td>
+              <td class="c" :class="{ red: c.avg_score !== null && c.avg_score < (70) }">
+                {{ c.avg_score ?? '—' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
         <h4>Writer output</h4>
         <table>
-          <thead><tr><th>Writer</th><th>Total</th><th>Published</th><th>Open</th><th>Overdue</th></tr></thead>
+          <thead><tr><th>Writer</th><th>Started</th><th>Published</th><th>Open now</th><th>Overdue now</th></tr></thead>
           <tbody>
             <tr v-for="w in data.writers" :key="w.id">
               <td>{{ w.first_name }} {{ w.last_name }}</td>
@@ -229,14 +275,15 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
     <!-- production -->
     <template v-else-if="tab === 'production'">
       <div class="stats">
-        <div class="stat"><b>{{ data.layouts_submitted }}</b><span>LAYOUTS</span></div>
-        <div class="stat ok"><b>{{ data.layouts_approved }}</b><span>APPROVED</span></div>
-        <div class="stat warn"><b>{{ data.layouts_revised }}</b><span>REVISED</span></div>
-        <div class="stat"><b>{{ data.superseded_versions }}</b><span>SUPERSEDED</span></div>
+        <ReportStat label="Layouts submitted" :value="data.layouts_submitted" :previous="prev.layouts_submitted" />
+        <ReportStat label="Approved" tone="ok" :value="data.layouts_approved" :previous="prev.layouts_approved" />
+        <ReportStat label="Sent back" tone="warn" higher-is-worse
+                    :value="data.layouts_revised" :previous="prev.layouts_revised" />
+        <ReportStat label="Superseded" :value="data.superseded_versions" :previous="prev.superseded_versions" />
       </div>
 
       <div class="card">
-        <h4>Issue readiness</h4>
+        <h4>Issue readiness <span class="scope-note">Right now</span></h4>
         <table>
           <thead><tr><th>Issue</th><th>Status</th><th>Articles</th><th>Approved</th></tr></thead>
           <tbody>
@@ -255,18 +302,33 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
     <template v-else>
       <div v-if="data.note" class="warnbox">{{ data.note }}</div>
       <div class="stats">
-        <div class="stat ok"><b>{{ peso(data.revenue_cents) }}</b><span>REVENUE</span></div>
-        <div class="stat"><b>{{ data.payments }}</b><span>PAYMENTS</span></div>
-        <div class="stat"><b>{{ data.failed_payments }}</b><span>NOT COMPLETED</span></div>
+        <ReportStat label="Revenue" tone="ok" :format="peso"
+                    :value="data.revenue_cents" :previous="prev.revenue_cents" />
+        <ReportStat label="Payments" :value="data.payments" :previous="prev.payments" />
+        <ReportStat label="Not completed" higher-is-worse
+                    :value="data.failed_payments" :previous="prev.failed_payments" />
+        <ReportStat label="New subscribers" :value="data.new_subscribers" :previous="prev.new_subscribers" />
       </div>
       <div class="stats">
-        <div class="stat ok"><b>{{ data.subscribers }}</b><span>SUBSCRIBERS</span></div>
-        <div class="stat"><b>{{ data.free_readers }}</b><span>FREE READERS</span></div>
-        <div class="stat"><b>{{ data.new_subscribers }}</b><span>NEW THIS PERIOD</span></div>
-        <div class="stat"><b>{{ data.premium_articles }}</b><span>PREMIUM ARTICLES</span></div>
+        <ReportStat label="Subscribers" tone="ok" scope="now" :value="data.subscribers" />
+        <ReportStat label="Free readers" scope="now" :value="data.free_readers" />
+        <ReportStat label="Premium articles" scope="now" :value="data.premium_articles" />
+      </div>
+      <div v-if="Object.keys(data.by_plan || {}).length" class="card">
+        <h4>Revenue by plan</h4>
+        <table>
+          <thead><tr><th>Plan</th><th>Payments</th><th>Revenue</th></tr></thead>
+          <tbody>
+            <tr v-for="(v, plan) in data.by_plan" :key="plan">
+              <td>{{ label(plan) }}</td>
+              <td class="c">{{ v.payments }}</td>
+              <td class="c">{{ peso(v.revenue_cents) }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
       <div class="card">
-        <h4>Digital editions</h4>
+        <h4>Digital editions <span class="scope-note">Right now</span></h4>
         <div class="metric">
           <span>Issues published</span>
           <div class="track"><i style="width:100%"></i></div>
@@ -298,14 +360,18 @@ select, .csv { padding: 8px 12px; border: 1px solid var(--nv-line-strong); borde
 .warnbox { background: var(--warn-bg); border: 1px solid #f0d9b5; color: #8a6321;
            padding: 11px 14px; border-radius: 8px; font-size: 13px;
            line-height: 1.6; margin-bottom: 18px; }
-.stats { display: flex; gap: 10px; margin-bottom: 18px; }
-.stat { flex: 1; background: var(--nv-surface); border: 1px solid var(--nv-line); border-radius: 9px;
-        padding: 16px; text-align: center; }
-.stat b { display: block; font-size: 26px; }
-.stat span { font-size: 10px; color: var(--nv-text-faint); letter-spacing: .5px; }
-.stat.ok b { color: var(--ok); }
-.stat.warn b { color: var(--warn); }
-.stat.bad b { color: var(--bad); }
+.stats { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.scope-note { font-size: 10px; font-weight: 400; color: var(--nv-text-faint); background: var(--nv-bg);
+              border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+.csv:disabled { opacity: .6; cursor: default; }
+.print-only { display: none; }
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block; font-size: 16px; margin: 0 0 14px; }
+  :global(.shell > aside), :global(.shell header .hactions) { display: none !important; }
+  :global(.shell .main) { margin: 0 !important; }
+  .card, .stat, :deep(.chart-card) { break-inside: avoid; }
+}
 .card { background: var(--nv-surface); border: 1px solid var(--nv-line); border-radius: 9px;
         padding: 18px; margin-bottom: 16px; }
 .two { display: flex; gap: 16px; }
