@@ -187,7 +187,7 @@ const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { month: 'short'
     <p v-if="error" class="err" role="alert">{{ error }}</p>
     <UiSkeleton v-else-if="loading && !rows.length" :rows="6" label="Loading articles" />
     <UiEmpty v-else-if="!rows.length" icon="○" title="No articles match"
-             :body="filtered ? 'Try another view, or clear the filters.' : 'Assign an article to start the list.'" />
+             :body="filtered ? 'Try another view, or clear the filters.' : 'Assign a topic to start the list.'" />
 
     <template v-else>
       <div class="tablewrap" :class="{ dim: loading }">

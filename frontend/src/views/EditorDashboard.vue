@@ -137,7 +137,7 @@ const EMPTY = {
   mine: { icon: '✎', title: 'You have no drafts',
     body: 'Articles you write yourself appear here. They go to the publisher for sign-off rather than back to you.' },
   open: { icon: '+', title: 'No open headlines',
-    body: 'Use + Assign article and leave Writer empty to plan a headline before choosing who writes it.' },
+    body: 'Use + Assign a topic and leave Writer empty to plan a headline before choosing who writes it.' },
   approved: { icon: '□', title: 'Nothing approved yet',
     body: 'Approved articles wait here until you assign them to an issue.' },
 }
@@ -149,7 +149,7 @@ const EMPTY = {
     <template #action>
       <UiButton @click="router.push('/compose')">+ Create an article</UiButton>
       <UiButton variant="primary" @click="assignOpen = true">
-        + Assign article
+        + Assign a topic
       </UiButton>
     </template>
 
@@ -284,7 +284,7 @@ const EMPTY = {
     </template>
   </StaffLayout>
 
-  <SlideOver :open="assignOpen" title="Assign an article"
+  <SlideOver :open="assignOpen" title="Assign a topic"
              subtitle="Give a writer a topic, an angle and a deadline, or leave Writer empty to add it to the backlog."
              @close="assignOpen = false">
     <AssignArticle @assigned="() => { assignOpen = false; load() }" />

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch, onBeforeUnmount } from 'vue'
 import api from '../services/api'
 import ConfirmDialog from './ConfirmDialog.vue'
 import UiCombobox from './ui/UiCombobox.vue'
@@ -24,15 +24,70 @@ onMounted(async () => {
   writers.value = data
 })
 
+/* Panel comments 2-4: the category is suggested from the topic. The editor
+   can always change it; once they pick one themselves it is never
+   overwritten. If the AI is off or slow the field just waits for a pick. */
+const suggestion = ref({ state: 'idle', category: '', reason: '' })
+const categoryTouched = ref(false)
+let timer = null
+let requestId = 0
+
+async function suggestCategory() {
+  const topic = form.value.title.trim()
+  if (topic.length < 6) { suggestion.value = { state: 'idle', category: '', reason: '' }; return }
+  const id = ++requestId
+  suggestion.value = { ...suggestion.value, state: 'loading' }
+  try {
+    const { data } = await api.post('/editorial/categories/suggest/',
+      { topic, brief: form.value.brief })
+    if (id !== requestId) return
+    suggestion.value = {
+      state: data.available ? (data.category ? 'done' : 'none') : 'off',
+      category: data.category, reason: data.reason,
+    }
+    if (data.category && !categoryTouched.value) form.value.category = data.category
+  } catch {
+    if (id === requestId) suggestion.value = { state: 'off', category: '', reason: '' }
+  }
+}
+
+watch(() => [form.value.title, form.value.brief], () => {
+  clearTimeout(timer)
+  timer = setTimeout(suggestCategory, 900)
+})
+onBeforeUnmount(() => clearTimeout(timer))
+
+function pickCategory() { categoryTouched.value = true }
+function useSuggestion() {
+  form.value.category = suggestion.value.category
+  categoryTouched.value = false
+}
+
+const categoryHint = computed(() => {
+  const s = suggestion.value
+  if (s.state === 'loading') return { text: 'Suggesting a category from the topic…' }
+  if (s.state === 'done' && form.value.category === s.category)
+    return { text: `Suggested from the topic${s.reason ? ` — ${s.reason}` : '.'}` }
+  if (s.state === 'done') return { text: `AI suggested: ${s.category}`, action: true }
+  if (s.state === 'none') return { text: 'No category fits this topic clearly. Pick one.' }
+  return null
+})
+
 function reset() {
   form.value = { title: '', brief: '', category: '', writer: '', deadline: '' }
   error.value = ''
+  categoryTouched.value = false
+  suggestion.value = { state: 'idle', category: '', reason: '' }
 }
 
 function review() {
   error.value = ''
   if (!form.value.title.trim()) {
     error.value = 'A topic or headline is required.'
+    return
+  }
+  if (!form.value.category) {
+    error.value = 'Choose a category.'
     return
   }
   confirming.value = true
@@ -65,6 +120,18 @@ async function submit() {
 
 <template>
   <div class="form">
+    <label>CATEGORY
+      <UiCombobox v-model="form.category" :options="optionsWith()"
+                  placeholder="Filled in from the topic, or pick one…"
+                  :create="canCreate ? createCategory : null"
+                  @change="pickCategory" />
+    </label>
+    <p v-if="categoryHint" class="hint" aria-live="polite">
+      {{ categoryHint.text }}
+      <button v-if="categoryHint.action" type="button" class="link" @click="useSuggestion">
+        Use it
+      </button>
+    </p>
     <label>TOPIC / HEADLINE
       <input v-model="form.title" placeholder="What should the writer cover?" />
     </label>
@@ -78,11 +145,6 @@ async function submit() {
                     empty-label="No writer yet — add to the backlog"
                     placeholder="Type a name, or leave for the backlog" />
       </label>
-      <label class="grow">CATEGORY
-        <UiCombobox v-model="form.category" :options="optionsWith()"
-                    empty-label="No category" placeholder="Type or pick…"
-                    :create="canCreate ? createCategory : null" />
-      </label>
       <label>DEADLINE
         <input v-model="form.deadline" type="date" />
       </label>
@@ -95,7 +157,7 @@ async function submit() {
 
   <ConfirmDialog
     :open="confirming"
-    :title="form.writer ? 'Assign this article?' : 'Add this headline to the backlog?'"
+    :title="form.writer ? 'Assign this topic?' : 'Add this headline to the backlog?'"
     :message="form.writer
       ? `“${form.title}” will be assigned to ${writerName()}.`
       : `“${form.title}” waits under Open headlines until you give it to a writer.`"
@@ -130,4 +192,7 @@ textarea { resize: vertical; }
            border-radius: 6px; font-weight: 600; cursor: pointer; }
 .primary:disabled { opacity: .55; }
 .err { color: var(--bad); font-size: 13px; }
+.hint { font-size: 12px; color: var(--nv-text-muted); margin: -6px 0 12px; }
+.link { border: 0; background: none; padding: 0 0 0 6px; color: var(--nv-navy-2);
+        font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
 </style>
