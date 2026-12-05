@@ -78,3 +78,41 @@ class TestExport:
 
     def test_writers_cannot_export(self, auth_client, writer):
         assert auth_client(writer).get("/api/reports/export/").status_code == 403
+
+
+@pytest.mark.django_db
+class TestTrends:
+    def test_weekly_buckets_cover_the_period(self, auth_client, editor, writer):
+        now = timezone.now()
+        art(writer, "This week", S.PUBLISHED, days_ago=3, published_at=now - timedelta(days=1))
+        t = auth_client(editor).get("/api/reports/pipeline/?days=30").json()["trend"]
+        assert t["unit"] == "week" and 5 <= len(t["labels"]) <= 6
+        assert sum(t["published"]) == 1 and t["published"][-1] + t["published"][-2] == 1
+        assert len(t["started"]) == len(t["labels"])
+
+    def test_a_year_is_monthly(self, auth_client, editor):
+        t = auth_client(editor).get("/api/reports/evaluation/?days=365").json()["trend"]
+        assert t["unit"] == "month" and len(t["labels"]) in (12, 13)
+
+    def test_pass_rate_per_week(self, auth_client, editor, writer):
+        a = art(writer, "Scored", S.UNDER_REVIEW)
+        for score in (90, 50):
+            ArticleEvaluation.objects.create(article=a, grammar_score=score, readability_score=score,
+                                             overall_score=score, recommendation="APPROVE")
+        t = auth_client(editor).get("/api/reports/evaluation/?days=30").json()["trend"]
+        i = max(range(len(t["evaluations"])), key=lambda k: t["evaluations"][k])
+        assert t["evaluations"][i] == 2 and t["pass_rate"][i] == 50.0
+
+    def test_a_late_first_submission_is_a_missed_deadline(self, auth_client, editor, writer):
+        from apps.editorial.models import ArticleVersion
+        a = art(writer, "Late", S.UNDER_REVIEW, days_ago=20,
+                deadline=timezone.localdate() - timedelta(days=10))
+        v = ArticleVersion.objects.create(article=a, number=1, title=a.title, body=a.body,
+                                          submitted_by=writer)
+        ArticleVersion.objects.filter(pk=v.pk).update(created_at=timezone.now() - timedelta(days=5))
+        art(writer, "Never submitted", S.DRAFTING, days_ago=20,
+            deadline=timezone.localdate() - timedelta(days=10))
+        art(writer, "Due later", S.DRAFTING, days_ago=2,
+            deadline=timezone.localdate() + timedelta(days=5))
+        t = auth_client(editor).get("/api/reports/pipeline/?days=30").json()["trend"]
+        assert sum(t["deadlines_missed"]) == 2

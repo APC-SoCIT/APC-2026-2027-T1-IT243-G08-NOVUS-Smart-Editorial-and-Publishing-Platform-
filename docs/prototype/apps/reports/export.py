@@ -93,6 +93,14 @@ class Sheet:
         self.ws.sheet_view.showGridLines = False
 
 
+def _trend(sh, trend, columns):
+    """columns: (heading, key, number format) for each series."""
+    unit = trend["unit"]
+    sh.table(f"Trend, {unit} by {unit}", [unit.capitalize() + " starting"] + [c[0] for c in columns],
+             [[label] + [trend[c[1]][i] for c in columns] for i, label in enumerate(trend["labels"])],
+             formats={i + 2: c[2] for i, c in enumerate(columns)})
+
+
 def _label(s):
     return (s or "").replace("_", " ").capitalize()
 
@@ -116,6 +124,7 @@ def build_workbook(request):
         ("Average readability score", e["averages"]["readability"], None, "In this period", "0.0"),
         ("Passing mark", e["threshold"], None, "Setting", "0"),
     ])
+    _trend(sh, e["trend"], [("Evaluations", "evaluations", "0"), ("Pass rate", "pass_rate", pct)])
     sh.table("Score distribution", ["Score band", "Evaluations"],
              [[b["band"], b["count"]] for b in e["distribution"]])
     sh.table("Most flagged", ["Issue type", "Times flagged"],
@@ -136,6 +145,8 @@ def build_workbook(request):
          p["avg_turnaround_days"], "In this period", "0.0"),
         ("Overdue", d["overdue_now"], None, "Right now", "0"),
     ])
+    _trend(sh, d["trend"], [("Started", "started", "0"), ("Published", "published", "0"),
+                            ("Deadlines missed", "deadlines_missed", "0")])
     sh.table("Articles started in this period, by where they are now", ["Status", "Articles"],
              [[_label(k), v] for k, v in d["by_status"].items()])
     sh.table("By category", ["Category", "Articles started", "Published", "Average AI score"],
@@ -157,6 +168,7 @@ def build_workbook(request):
         ("Superseded versions", d["superseded_versions"], p["superseded_versions"],
          "In this period", "0"),
     ])
+    _trend(sh, d["trend"], [("Layouts submitted", "submitted", "0"), ("Approved", "approved", "0")])
     sh.table("Issue readiness (latest 10)", ["Issue", "Title", "Status", "Articles", "Approved"],
              [[f'#{i["number"]}', i["title"], _label(i["status"]), i["articles"], i["approved"]]
               for i in d["issues"]])
@@ -180,6 +192,7 @@ def build_workbook(request):
             ("Issues published", d["issues_published"], None, "Right now", "0"),
             ("Issues with a downloadable edition", d["issues_with_replica"], None, "Right now", "0"),
         ])
+        _trend(sh, d["trend"], [("Revenue", "revenue", peso), ("New subscribers", "new_subscribers", "0")])
         sh.table("Revenue by plan", ["Plan", "Payments", "Revenue"],
                  [[_label(plan), v["payments"], (v["revenue_cents"] or 0) / 100]
                   for plan, v in d["by_plan"].items()], formats={3: peso})

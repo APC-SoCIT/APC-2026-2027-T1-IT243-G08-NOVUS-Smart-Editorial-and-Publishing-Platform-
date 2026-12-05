@@ -19,6 +19,8 @@ from apps.design.models import MagazineDesign
 from apps.editorial.models import Article
 from apps.issues.models import Issue
 
+from . import trends
+
 
 class IsStaffRole(permissions.BasePermission):
     message = "Reports are available to editorial staff."
@@ -69,6 +71,7 @@ class PipelineReportView(APIView):
             "overdue_now": Article.objects.filter(
                 status__in=OPEN_STATUSES, deadline__lt=timezone.localdate()).count(),
             "categories": category_figures(*current),
+            "trend": trends.pipeline_trend(*current, days),
             "writers": writer_figures(current[0]),
         })
 
@@ -161,6 +164,7 @@ class EvaluationReportView(APIView):
                          "pass_rate": before["pass_rate"],
                          "override_rate": before["override_rate"],
                          "avg_overall": before["averages"]["overall"]},
+            "trend": trends.evaluation_trend(*current, days),
         })
 
 
@@ -234,6 +238,7 @@ class RevenueReportView(APIView):
 
         return Response({
             "window_days": days,
+            "trend": trends.revenue_trend(since, until, days),
             "previous": {
                 "revenue_cents": before["revenue_cents"],
                 "payments": before["payments"],
@@ -297,6 +302,7 @@ class ProductionReportView(APIView):
             "window_days": days,
             **production_figures(*current),
             "previous": production_figures(*previous),
+            "trend": trends.production_trend(*current, days),
             # Annotated under other names: "articles" is already the
             # relation, and reusing it raised an error on every request.
             "issues": [

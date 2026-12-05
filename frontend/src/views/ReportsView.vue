@@ -103,6 +103,76 @@ const writerChart = computed(() => {
   }
 })
 
+/* Trend: the period week by week (month by month for a year), so the
+   page shows which way a figure is moving, not only how much happened. */
+const trend = computed(() => data.value.trend || { labels: [], unit: 'week' })
+const per = computed(() => `per ${trend.value.unit}`)
+// Whole-number ticks: a count of 1 should not read as 0.5 or repeat as "1, 1".
+const intAxis = (extra = {}) => ({
+  min: 0, max: (m) => Math.max(4, Math.ceil(m / 4) * 4), tickAmount: 4,
+  labels: { formatter: (v) => Math.round(v) }, ...extra,
+})
+const line = (colors, extra = {}) => ({
+  chart: { type: 'line' },
+  stroke: { width: 3, curve: 'straight' },
+  markers: { size: 3 },
+  colors,
+  xaxis: { categories: trend.value.labels },
+  yaxis: intAxis(),
+  ...extra,
+})
+
+const evalTrend = computed(() => ({
+  series: [
+    { name: 'Evaluations', type: 'column', data: trend.value.evaluations || [] },
+    { name: 'Pass rate %', type: 'line', data: trend.value.pass_rate || [] },
+  ],
+  options: line(['#9fb6d3', '#1c6b45'], {
+    stroke: { width: [0, 3], curve: 'straight' },
+    plotOptions: { bar: { columnWidth: '45%', borderRadius: 3 } },
+    yaxis: [
+      intAxis({ title: { text: 'Evaluations' } }),
+      { opposite: true, min: 0, max: 100, title: { text: 'Pass rate %' },
+        labels: { formatter: (v) => `${Math.round(v)}%` } },
+    ],
+  }),
+}))
+
+const pipeTrend = computed(() => ({
+  series: [
+    { name: 'Started', data: trend.value.started || [] },
+    { name: 'Published', data: trend.value.published || [] },
+    { name: 'Deadlines missed', data: trend.value.deadlines_missed || [] },
+  ],
+  options: line(['#4a7fb5', '#1c6b45', '#c95757']),
+}))
+
+const prodTrend = computed(() => ({
+  series: [
+    { name: 'Layouts submitted', data: trend.value.submitted || [] },
+    { name: 'Approved', data: trend.value.approved || [] },
+  ],
+  options: line(['#4a7fb5', '#1c6b45']),
+}))
+
+const revTrend = computed(() => ({
+  series: [
+    { name: 'Revenue', type: 'column', data: trend.value.revenue || [] },
+    { name: 'New subscribers', type: 'line', data: trend.value.new_subscribers || [] },
+  ],
+  options: line(['#9fc7ad', '#4a7fb5'], {
+    stroke: { width: [0, 3], curve: 'straight' },
+    plotOptions: { bar: { columnWidth: '45%', borderRadius: 3 } },
+    yaxis: [
+      intAxis({ title: { text: 'Revenue (₱)' },
+        labels: { formatter: (v) => '₱' + Math.round(v).toLocaleString('en-PH') } }),
+      intAxis({ opposite: true, title: { text: 'New subscribers' } }),
+    ],
+  }),
+}))
+
+const sum = (a) => (a || []).reduce((x, y) => x + (y || 0), 0)
+
 const maxBand = computed(() =>
   Math.max(1, ...(data.value.distribution || []).map(b => b.count)))
 
@@ -175,6 +245,14 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
       </div>
 
       <ChartCard
+        :title="`Evaluations and pass rate ${per}`"
+        caption="Bars: how many drafts were assessed. Line: the share that passed pre-screening. A rising line means writers are submitting stronger drafts."
+        type="line"
+        :series="evalTrend.series"
+        :options="evalTrend.options"
+        :description="`Evaluations and pass rate ${per} over the last ${days} days: ${sum(trend.evaluations)} evaluations in all.`" />
+
+      <ChartCard
         title="Score distribution"
         :caption="`Passing mark is ${data.threshold}. Red bands were returned to their writer.`"
         type="bar"
@@ -230,6 +308,14 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
       </div>
 
       <ChartCard
+        :title="`Articles ${per}`"
+        caption="Started and published, and deadlines missed: articles first submitted after their deadline, or not yet submitted once it passed."
+        type="line"
+        :series="pipeTrend.series"
+        :options="pipeTrend.options"
+        :description="`Line chart ${per}: ${sum(trend.started)} started, ${sum(trend.published)} published, ${sum(trend.deadlines_missed)} deadlines missed.`" />
+
+      <ChartCard
         title="Articles by status"
         caption="Articles started in this period, by where they are now."
         type="bar"
@@ -282,6 +368,14 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
         <ReportStat label="Superseded" :value="data.superseded_versions" :previous="prev.superseded_versions" />
       </div>
 
+      <ChartCard
+        :title="`Layouts ${per}`"
+        caption="Layout versions submitted by designers, and how many of them were approved."
+        type="line"
+        :series="prodTrend.series"
+        :options="prodTrend.options"
+        :description="`Line chart ${per}: ${sum(trend.submitted)} layouts submitted, ${sum(trend.approved)} approved.`" />
+
       <div class="card">
         <h4>Issue readiness <span class="scope-note">Right now</span></h4>
         <table>
@@ -314,6 +408,14 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
         <ReportStat label="Free readers" scope="now" :value="data.free_readers" />
         <ReportStat label="Premium articles" scope="now" :value="data.premium_articles" />
       </div>
+      <ChartCard
+        :title="`Revenue and new subscribers ${per}`"
+        caption="Bars: payments PayRex confirmed. Line: readers who became subscribers. Look for jumps after an issue is published."
+        type="line"
+        :series="revTrend.series"
+        :options="revTrend.options"
+        :description="`Revenue and new subscribers ${per}: ${sum(trend.new_subscribers)} new subscribers in all.`" />
+
       <div v-if="Object.keys(data.by_plan || {}).length" class="card">
         <h4>Revenue by plan</h4>
         <table>
