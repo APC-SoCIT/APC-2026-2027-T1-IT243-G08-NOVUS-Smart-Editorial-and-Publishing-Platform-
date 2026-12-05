@@ -185,20 +185,30 @@ async function decideFix(fix, decision) {
 }
 
 async function submit() {
-  if (!(await confirm({
+  // Panel comment 8: the writer declares how much AI helped. The editor sees
+  // this beside the AI-likelihood check; neither decides anything alone.
+  const aiUse = await confirm({
     title: 'Submit for review?',
     message: `“${title.value || 'Untitled'}” goes to the AI check and then to the editor.`,
     points: ['You cannot edit it while it is under review.',
              'If it needs work it comes back to you with notes.'],
+    choiceLabel: 'How much did AI help with this draft?',
+    choices: [
+      { value: 'NONE', label: 'I wrote it myself' },
+      { value: 'ASSISTED', label: 'AI helped with ideas, outline or editing' },
+      { value: 'GENERATED', label: 'AI wrote parts of the text' },
+    ],
     confirmLabel: 'Submit',
-  }))) return
+  })
+  if (!aiUse) return
   if (!(await save())) return
   reasons.value = []
   submitting.value = true
   scanning.value = true
   scanResult.value = null
   try {
-    const { data } = await api.post(`/editorial/articles/${articleId.value}/submit/`)
+    const { data } = await api.post(`/editorial/articles/${articleId.value}/submit/`,
+      { ai_use: aiUse })
     scanResult.value = data
   } catch (e) {
     scanning.value = false

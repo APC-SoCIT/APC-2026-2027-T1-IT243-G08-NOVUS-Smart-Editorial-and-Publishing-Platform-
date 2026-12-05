@@ -3,6 +3,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
 import EvaluationPanel from '../components/EvaluationPanel.vue'
+import AuthorshipPanel from '../components/AuthorshipPanel.vue'
 import PublishingPanel from '../components/PublishingPanel.vue'
 import MessageThread from '../components/MessageThread.vue'
 import StatusTimeline from '../components/StatusTimeline.vue'
@@ -171,6 +172,8 @@ const pullBackNow = () => act(async () => {
       :evaluation="article.latest_evaluation"
       :returned-by-ai="article.returned_by_ai"
       :threshold="70" />
+
+    <AuthorshipPanel :declared="article.ai_use_declared" :check="article.ai_check" />
 
     <!-- ======== copy on the left, reference on the right ======== -->
     <div class="review-grid">

@@ -15,8 +15,12 @@ const props = defineProps({
   requireText: { type: String, default: '' },
   // 'novus' for the workspace, 'boss' for the magazine (see useSide)
   skin: { type: String, default: 'novus' },
+  // A required pick before confirming: [{ value, label }], bound with v-model:choice.
+  choices: { type: Array, default: () => [] },
+  choiceLabel: { type: String, default: '' },
+  choice: { type: String, default: '' },
 })
-const emit = defineEmits(['confirm', 'cancel'])
+const emit = defineEmits(['confirm', 'cancel', 'update:choice'])
 
 const typed = ref('')
 const box = ref(null)
@@ -71,7 +75,8 @@ onUnmounted(() => {
 })
 
 const canConfirm = computed(() =>
-  !props.busy && (!props.requireText || typed.value.trim() === props.requireText))
+  !props.busy && (!props.requireText || typed.value.trim() === props.requireText)
+  && (!props.choices.length || !!props.choice))
 </script>
 
 <template>
@@ -86,6 +91,15 @@ const canConfirm = computed(() =>
         <ul v-if="points.length" class="points">
           <li v-for="(p, i) in points" :key="i">{{ p }}</li>
         </ul>
+
+        <fieldset v-if="choices.length" class="choices">
+          <legend>{{ choiceLabel }}</legend>
+          <label v-for="c in choices" :key="c.value" :class="{ on: choice === c.value }">
+            <input type="radio" name="dlg-choice" :value="c.value" :checked="choice === c.value"
+                   @change="emit('update:choice', c.value)" />
+            {{ c.label }}
+          </label>
+        </fieldset>
 
         <div v-if="requireText" class="typed">
           <label for="dlg-confirm-text">
@@ -121,6 +135,13 @@ h3 { margin: 0 0 9px; font-size: 17px; }
 .points { margin: 14px 0 0; padding-left: 20px; }
 .points li { font-size: 13px; line-height: 1.65; color: var(--nv-text-muted); }
 .typed { margin-top: 18px; }
+.choices { border: 0; margin: 18px 0 0; padding: 0; }
+.choices legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.choices label { display: flex; align-items: center; gap: 9px; padding: 9px 11px;
+                 border: 1px solid var(--nv-line-strong); border-radius: 7px; margin-bottom: 6px;
+                 font-size: 13px; cursor: pointer; color: var(--nv-text); }
+.choices label.on { border-color: var(--nv-navy-2); background: var(--nv-bg); }
+.choices input { margin: 0; accent-color: var(--nv-navy-2); }
 .typed label { display: block; font-size: 12px; color: var(--nv-text-muted); margin-bottom: 6px; }
 .typed input { width: 100%; padding: 10px; border: 1px solid var(--nv-line-strong); border-radius: 6px;
                font-size: 14px; font-family: inherit; }

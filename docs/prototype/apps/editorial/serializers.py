@@ -156,12 +156,13 @@ class ArticleDetailSerializer(serializers.ModelSerializer):
             "hero_image", "hero_caption", "excerpt", "slug",
             "reading_time", "is_featured", "images",
             "assigned_by", "revision_notes", "versions", "is_premium",
-            "latest_evaluation",
+            "latest_evaluation", "ai_use_declared", "ai_check",
             "created_at", "updated_at",
         ]
         read_only_fields = [
             "id", "status", "writer", "editor", "published_at",
             "withdrawal_reason", "returned_by_ai", "created_at", "updated_at",
+            "ai_use_declared", "ai_check",
         ]
 
     def get_writer_name(self, obj):
