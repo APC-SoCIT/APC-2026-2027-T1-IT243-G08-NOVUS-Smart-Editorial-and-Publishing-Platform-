@@ -232,8 +232,18 @@ class ArticleViewSet(viewsets.ModelViewSet):
             submitted_by=request.user,
         )
 
+        # Panel comment 8: the writer says how much AI helped, and the
+        # AI-likelihood check runs beside the quality assessment.
+        from apps.ai_eval import authorship
+        ai_use = str(request.data.get("ai_use", "")).upper()
+        if ai_use and ai_use not in Article.AiUse.values:
+            return Response({"detail": "Choose how much AI helped with this draft."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        article.ai_use_declared = ai_use
+
         article.status = Article.Status.AWAITING_EVALUATION
-        article.save(update_fields=["status", "updated_at"])
+        article.save(update_fields=["status", "ai_use_declared", "updated_at"])
+        ai_check = authorship.start(article)
 
         # UC-1.4 E1: an evaluation failure must not strand the article.
         try:
@@ -244,6 +254,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
                 **result)
         except Exception:
             logger.exception("Evaluation failed for article %s", article.pk)
+            authorship.record(article, ai_check)
             # No score means no gate: send it on for manual review rather than
             # auto-rejecting work the system failed to assess.
             # Nobody signs off their own copy, assessed or not.
@@ -261,6 +272,8 @@ class ArticleViewSet(viewsets.ModelViewSet):
                  "gate": "BYPASSED", "overall_score": None},
                 status=status.HTTP_201_CREATED,
             )
+
+        authorship.record(article, ai_check)
 
         # AI pre-screening gate. Below the threshold the article goes back to the
         # Writer with the AI's suggestions recorded as revision notes; at or above
@@ -1196,3 +1209,4 @@ class CategoryViewSet(viewsets.GenericViewSet):
             logger.warning("Category suggestion failed", exc_info=True)
             return Response({"category": "", "reason": "", "available": False})
         return Response({**result, "available": True})
+

@@ -50,6 +50,17 @@ class Article(TimeStampedModel):
     # revision notes, because a failing submission may carry no suggestions.
     returned_by_ai = models.BooleanField(default=False)
 
+    # Panel comment 8: own work or AI work. The writer's declaration at
+    # submission, and the detector's latest AI-likelihood check (see
+    # ai_eval/authorship.py). Both are for the editor's information only.
+    class AiUse(models.TextChoices):
+        NONE = "NONE", "Wrote it myself"
+        ASSISTED = "ASSISTED", "AI helped (ideas, outline or editing)"
+        GENERATED = "GENERATED", "AI wrote parts of the text"
+
+    ai_use_declared = models.CharField(max_length=10, choices=AiUse.choices, blank=True)
+    ai_check = models.JSONField(default=dict, blank=True)
+
     # UC-1.11 Assign Article to Issue. Null until an Editor assigns it;
     # an article cannot be published outside an issue (UC-2.5).
     issue = models.ForeignKey(
