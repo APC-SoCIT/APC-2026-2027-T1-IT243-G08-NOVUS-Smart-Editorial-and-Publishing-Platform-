@@ -13,6 +13,15 @@ import StaffLayout from '../components/StaffLayout.vue'
 import UiBadge from '../components/ui/UiBadge.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { confirm } from '../composables/useConfirm'
+import UiCombobox from '../components/ui/UiCombobox.vue'
+import { useCategories } from '../composables/useCategories'
+import { useAuthStore } from '../stores/auth'
+
+const auth = useAuthStore()
+const { optionsWith } = useCategories()
+/* The publisher reviews editors' own articles (sign-off); editors review
+   writers'. Each lands back on their own dashboard. */
+const home = computed(() => (auth.role === 'PUBLISHER' ? '/publisher' : '/editor'))
 
 const route = useRoute()
 const router = useRouter()
@@ -32,6 +41,8 @@ const withdrawReason = ref('')
 const pullBackOpen = ref(false)
 const pullBackReason = ref('')
 const confirmApprove = ref(false)
+const confirmSignOff = ref(false)
+const newCategory = ref('')
 
 /* What the editor may do, as one exhaustive value rather than several
    overlapping booleans. Every status maps to exactly one state, so no article
@@ -41,13 +52,21 @@ const confirmApprove = ref(false)
      settled  — decided; pull back, set issue and reader access
      review   — submitted and passed; approve, revise or withdraw
      override — the gate returned it; UC-1.8 is the only way past
-     waiting  — with the writer; read and discuss only
+     signoff  — an editor's own article awaiting the publisher: sign off or
+                send back with notes (a full review, not read-only)
+     waiting  — with its author, or with the other reviewer; read and discuss
 */
 const reviewState = computed(() => {
   const a = article.value
   if (!a) return 'waiting'
   if (['APPROVED', 'PUBLISHED', 'WITHDRAWN'].includes(a.status)) return 'settled'
-  if (a.status === 'UNDER_REVIEW') return 'review'
+  if (a.status === 'PENDING_SIGNOFF') {
+    const mayDecide = ['PUBLISHER', 'ADMIN'].includes(auth.role) && a.writer !== auth.user?.id
+    return mayDecide ? 'signoff' : 'waiting'
+  }
+  if (a.status === 'UNDER_REVIEW') {
+    return ['EDITOR', 'ADMIN'].includes(auth.role) ? 'review' : 'waiting'
+  }
   if (a.status === 'REVISION_REQUESTED'
       && a.returned_by_ai
       && !a.latest_evaluation?.is_overridden) return 'override'
@@ -79,7 +98,7 @@ async function act(fn, stay = false) {
   try {
     await fn()
     if (stay) await load()
-    else router.push('/editor')
+    else router.push(home.value)
   } catch (e) {
     error.value = e.response?.data?.detail || 'Action failed.'
   } finally { busy.value = false }
@@ -87,6 +106,19 @@ async function act(fn, stay = false) {
 
 const approve = () => act(() => api.post(`/editorial/articles/${id}/approve/`))
 const doApprove = () => { confirmApprove.value = false; approve() }
+const doSignOff = () => {
+  confirmSignOff.value = false
+  return act(() => api.post(`/editorial/articles/${id}/sign-off/`))
+}
+
+/* Nothing moves on without a category. One that arrived without it can be
+   given one here before the decision. */
+const noCategory = computed(() => !(article.value?.category || '').trim())
+const saveCategory = () => act(async () => {
+  if (!newCategory.value) throw { response: { data: { detail: 'Choose a category.' } } }
+  await api.post(`/editorial/articles/${id}/set-category/`, { category: newCategory.value })
+  newCategory.value = ''
+}, true)
 
 const withdraw = async () => {
   if (withdrawReason.value.trim().length >= 5 && !(await confirm({
@@ -107,7 +139,7 @@ const sendRevision = async () => {
   if (count && !(await confirm({
     title: 'Send it back for revision?',
     message: `“${article.value.title}” returns to ${article.value.writer_name} with ${count} note${count === 1 ? '' : 's'}.`,
-    confirmLabel: 'Send to writer', tone: 'warn',
+    confirmLabel: reviewState.value === 'signoff' ? 'Send to editor' : 'Send to writer', tone: 'warn',
   }))) return
   return act(() => {
     const payload = notes.value.filter(n => n.instruction.trim())
@@ -155,11 +187,24 @@ const pullBackNow = () => act(async () => {
 <template>
   <StaffLayout v-if="!loading && article"
                :title="article.title"
-               :subtitle="`${article.writer_name} · ${article.category || 'Uncategorised'} · ${article.reading_time} min read`">
+               :subtitle="`${article.writer_name} · ${article.category || 'No category yet'} · ${article.reading_time} min read`">
 
     <div class="topline">
-      <router-link to="/editor" class="back">← Back to dashboard</router-link>
+      <router-link :to="home" class="back">← Back to dashboard</router-link>
       <span class="state-pill"><UiBadge :status="article.status" dot /></span>
+    </div>
+
+    <div v-if="noCategory && ['review', 'signoff', 'override', 'settled'].includes(reviewState)
+                && article.status !== 'PUBLISHED' && article.status !== 'WITHDRAWN'"
+         class="catneed" role="alert">
+      <div>
+        <b>This article has no category.</b>
+        It must have one before it is approved, signed off, placed in an issue or published.
+      </div>
+      <div class="catpick">
+        <UiCombobox v-model="newCategory" :options="optionsWith()" placeholder="Pick a category…" />
+        <button class="primary" :disabled="busy || !newCategory" @click="saveCategory">Save</button>
+      </div>
     </div>
 
     <p v-if="reviewState === 'override'" class="gatenote">
@@ -270,15 +315,35 @@ const pullBackNow = () => act(async () => {
     </div>
 
     <div v-else-if="reviewState === 'waiting'" class="settled waiting" role="status">
-      This article is <b>{{ article.status.replace(/_/g, ' ').toLowerCase() }}</b>
-      and is currently with its writer. You can read it and leave a message; it
-      returns to your queue when they submit it again.
+      <template v-if="article.status === 'PENDING_SIGNOFF'">
+        This article is <b>awaiting sign-off</b> by the publisher. You can read
+        it and leave a message; the publisher signs it off or sends it back with notes.
+      </template>
+      <template v-else-if="article.status === 'UNDER_REVIEW'">
+        This article is <b>under review</b> by an editor. You can read it and leave a message.
+      </template>
+      <template v-else>
+        This article is <b>{{ article.status.replace(/_/g, ' ').toLowerCase() }}</b>
+        and is currently with its author. You can read it and leave a message; it
+        returns for review when they submit it again.
+      </template>
     </div>
 
     <div v-else class="actions">
       <template v-if="showComposer">
         <button class="ghost" @click="showComposer = false">Cancel</button>
-        <button class="warn" :disabled="busy" @click="sendRevision">Send to Writer</button>
+        <button class="warn" :disabled="busy" @click="sendRevision">
+          {{ reviewState === 'signoff' ? 'Send to Editor' : 'Send to Writer' }}
+        </button>
+      </template>
+
+      <!-- The publisher's review of an editor's own article: the same cycle
+           an editor runs on a writer's copy, ending in sign-off. -->
+      <template v-else-if="reviewState === 'signoff'">
+        <button class="ghost" @click="startRevision">Request Revisions</button>
+        <button class="primary" :disabled="busy || noCategory"
+                :title="noCategory ? 'Give it a category first' : ''"
+                @click="confirmSignOff = true">Sign off</button>
       </template>
 
       <template v-else-if="withdrawOpen">
@@ -299,7 +364,8 @@ const pullBackNow = () => act(async () => {
       <template v-else>
         <button class="ghost" @click="withdrawOpen = true">Withdraw</button>
         <button class="ghost" @click="startRevision">Request Revisions</button>
-        <button class="primary" :disabled="busy"
+        <button class="primary" :disabled="busy || noCategory"
+                :title="noCategory ? 'Give it a category first' : ''"
                 @click="confirmApprove = true">Approve</button>
       </template>
     </div>
@@ -317,6 +383,19 @@ const pullBackNow = () => act(async () => {
       ]"
       @confirm="doApprove"
       @cancel="confirmApprove = false" />
+
+    <ConfirmDialog
+      :open="confirmSignOff"
+      title="Sign off this article?"
+      :message="`“${article.title}” by ${article.writer_name} will be approved.`"
+      confirm-label="Sign off"
+      :busy="busy"
+      :points="[
+        `${article.writer_name} is notified.`,
+        'It becomes available for an issue or to publish on its own.',
+      ]"
+      @confirm="doSignOff"
+      @cancel="confirmSignOff = false" />
   </StaffLayout>
 
   <p v-else class="loading">Loading…</p>
@@ -419,6 +498,11 @@ textarea { width: 100%; padding: 10px; border: 1px solid var(--nv-line-strong);
            resize: vertical; background: var(--nv-surface); color: var(--nv-text); }
 
 .actions { display: flex; gap: 10px; margin-top: var(--s-5); }
+.catneed { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+           flex-wrap: wrap; background: #fdf3e7; border: 1px solid #f0c48a; color: #7a4a00;
+           border-radius: var(--r-md); padding: 12px 16px; margin-bottom: var(--s-4); font-size: 14px; }
+.catpick { display: flex; gap: 8px; align-items: center; min-width: 300px; }
+.catpick .primary { flex: none; padding: 9px 16px; }
 .ghost { flex: 1; padding: 12px; border: 1px solid var(--nv-line-strong);
          background: var(--nv-surface); color: var(--nv-text);
          border-radius: var(--r-sm); cursor: pointer; font-family: inherit;

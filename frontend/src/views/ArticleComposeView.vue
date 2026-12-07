@@ -184,12 +184,18 @@ async function decideFix(fix, decision) {
   }
 }
 
+/* Who reviews this next: an editor's own article goes to the publisher for
+   sign-off, since nobody approves their own copy. */
+const reviewer = computed(() => (['EDITOR', 'ADMIN'].includes(auth.role) ? 'publisher' : 'editor'))
+const reviewerText = computed(() =>
+  reviewer.value === 'publisher' ? 'the publisher for sign-off' : 'the editor')
+
 async function submit() {
   // Panel comment 8: the writer declares how much AI helped. The editor sees
   // this beside the AI-likelihood check; neither decides anything alone.
   const aiUse = await confirm({
     title: 'Submit for review?',
-    message: `“${title.value || 'Untitled'}” goes to the AI check and then to the editor.`,
+    message: `“${title.value || 'Untitled'}” goes to the AI check and then to ${reviewerText.value}.`,
     points: ['You cannot edit it while it is under review.',
              'If it needs work it comes back to you with notes.'],
     choiceLabel: 'How much did AI help with this draft?',
@@ -278,7 +284,7 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
 <template>
   <div class="composer">
     <ScanningOverlay :active="scanning" :result="scanResult"
-                     :threshold="70" @done="finishScan" />
+                     :threshold="70" :reviewer="reviewer" @done="finishScan" />
 
     <!-- ============ top bar ============ -->
     <header class="bar">
@@ -400,7 +406,7 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
                @close="detailsOpen = false">
       <label>CATEGORY
         <UiCombobox v-model="category" :options="optionsWith(category)"
-                    empty-label="Uncategorised" placeholder="Type or pick…"
+                    placeholder="Pick a category (required)…"
                     :disabled="!canEdit" :create="canCreate ? createCategory : null"
                     @change="dirty = true" />
       </label>

@@ -5,6 +5,8 @@ const props = defineProps({
   active: { type: Boolean, default: false },
   result: { type: Object, default: null },   // set when the API returns
   threshold: { type: Number, default: 70 },
+  // Who reads it next: 'editor' for a writer's article, 'publisher' for an editor's.
+  reviewer: { type: String, default: 'editor' },
 })
 const emit = defineEmits(['done'])
 
@@ -101,7 +103,7 @@ const unavailable = () => props.result?.overall_score === null
             <div class="ring none"><b>—</b></div>
             <h3>Sent for manual review</h3>
             <p>
-              Automated evaluation was unavailable, so your editor will review
+              Automated evaluation was unavailable, so the {{ reviewer }} will review
               this without a score.
             </p>
           </div>
@@ -112,11 +114,14 @@ const unavailable = () => props.result?.overall_score === null
             </div>
             <h3>{{ passed() ? 'Passed pre-screening' : 'Returned for revision' }}</h3>
             <p v-if="passed()">
-              Your article is now with the editor for review.
+              <template v-if="reviewer === 'publisher'">
+                Your article is now with the publisher for sign-off.
+              </template>
+              <template v-else>Your article is now with the editor for review.</template>
             </p>
             <p v-else>
-              This scored below the passing mark of {{ threshold }}. Your
-              editor's queue is unaffected — address the notes and submit again.
+              This scored below the passing mark of {{ threshold }}. It has not
+              gone to the {{ reviewer }} — address the notes and submit again.
             </p>
 
             <div v-if="result?.summary" class="summary">{{ result.summary }}</div>
