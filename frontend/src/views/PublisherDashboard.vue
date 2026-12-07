@@ -151,16 +151,18 @@ const pct = (i) => i.total_articles
           <div class="meta">
             <span class="t">{{ a.title }}</span>
             <span class="sub">
-              By {{ a.writer_name }} · {{ a.category || 'Uncategorised' }}
+              By {{ a.writer_name }} ·
+              <b v-if="!a.category" class="nocat">No category yet</b><template v-else>{{ a.category }}</template>
               · {{ a.reading_time }} min read
             </span>
             <p v-if="a.excerpt" class="ex">{{ a.excerpt }}</p>
           </div>
           <span v-if="a.latest_score" class="score">{{ a.latest_score }}</span>
           <div class="sacts">
-            <UiButton size="sm" @click="previewId = a.id">Read it</UiButton>
-            <UiButton variant="primary" size="sm" :loading="busy === a.id"
-                      @click="pendingSign = a">Sign off</UiButton>
+            <!-- Review opens the full cycle: AI assessment, own work or AI
+                 work, revision notes back to the editor, and sign-off. -->
+            <UiButton variant="primary" size="sm"
+                      @click="router.push(`/editor/review/${a.id}`)">Review</UiButton>
           </div>
         </li>
       </ul>
@@ -445,4 +447,5 @@ label input { width: 100%; margin-top: 6px; padding: 11px 13px; font-size: 15px;
 .hint { font-size: 14px; color: var(--nv-text-muted); line-height: 1.6;
         margin: 0 0 var(--s-4); }
 .ferr { color: var(--bad); font-size: 14px; margin: 0 0 var(--s-3); }
+.nocat { color: var(--bad); }
 </style>

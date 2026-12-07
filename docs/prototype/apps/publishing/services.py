@@ -123,6 +123,9 @@ def publish_article(article, publisher):
             f"publishes with that issue. Unassign it to publish separately."
         ])
 
+    if not (article.category or "").strip():
+        raise NotReady(["Give this article a category before publishing it."])
+
     article.status = Article.Status.PUBLISHED
     article.published_at = timezone.now()
     article.save(update_fields=["status", "published_at", "updated_at"])

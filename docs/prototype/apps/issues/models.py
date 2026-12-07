@@ -95,7 +95,13 @@ class Issue(TimeStampedModel):
             and self.total_articles >= self.minimum_articles
             and self.total_articles > 0
             and self.approved_articles == self.total_articles
+            and not self.uncategorised_articles
         )
+
+    @property
+    def uncategorised_articles(self):
+        """Articles in this issue with no category: none may be published."""
+        return self.articles.filter(category="").count()
 
     @property
     def effective_cover(self):
@@ -143,6 +149,10 @@ class Issue(TimeStampedModel):
             reasons.append(
                 f"{outstanding} of {self.total_articles} articles are not yet approved."
             )
+        if self.uncategorised_articles:
+            n = self.uncategorised_articles
+            reasons.append(f"{n} article{'s have' if n != 1 else ' has'} no category. "
+                           f"Give each one a category on its review page.")
         return reasons
 
     def replica_warnings(self):

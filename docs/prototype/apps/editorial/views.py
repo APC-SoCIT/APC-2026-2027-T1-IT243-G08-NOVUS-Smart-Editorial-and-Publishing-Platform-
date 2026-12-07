@@ -48,6 +48,21 @@ def notify_reviewers(article, message):
         notify(article.editor or article.assigned_by, Notification.Kind.SUBMITTED,
                message, f"/editor/review/{article.id}")
 
+def needs_category(article, doing):
+    """Nothing leaves review or reaches readers uncategorised. Returns the
+    refusal, or None when the article has a category."""
+    if (article.category or "").strip():
+        return None
+    return Response({"detail": f"Give this article a category before {doing}.",
+                     "code": "no_category"}, status=status.HTTP_409_CONFLICT)
+
+
+def compose_link(article):
+    """Where the author edits: editors and writers have their own paths."""
+    staff = article.writer.role in (article.writer.Role.EDITOR, article.writer.Role.ADMIN)
+    return f"/compose/{article.id}" if staff else f"/writer/compose/{article.id}"
+
+
 class ArticlePagination(PageNumberPagination):
     """20 a page by default; a list may ask for up to 100 (?page_size=)."""
     page_size = 20
@@ -175,8 +190,6 @@ class ArticleViewSet(viewsets.ModelViewSet):
             return [role_permission("EDITOR", "PUBLISHER")()]
         if self.action == "calendar":
             return [role_permission("WRITER", "EDITOR", "PUBLISHER")()]
-        if self.action == "request_revision":
-            return [role_permission("EDITOR")()]
         if self.action == "pull_back":
             # Either role may pull back; which articles each may touch is
             # decided in the view, since it depends on whether the article
@@ -187,6 +200,10 @@ class ArticleViewSet(viewsets.ModelViewSet):
             return [role_permission("EDITOR")()]
         if self.action in ("publish", "sign_off"):
             return [role_permission("PUBLISHER")()]
+        if self.action in ("request_revision", "set_category"):
+            # Editors review writers' copy; the publisher reviews editors'.
+            # Which article each may act on is decided in the view.
+            return [role_permission("EDITOR", "PUBLISHER")()]
         # Everything else (lists, details, timelines, the staff archive) is
         # for staff; each role's queryset then narrows what it may see.
         return [staff_permission()]
@@ -393,14 +410,55 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="request-revision")
     def request_revision(self, request, pk=None):
-        """UC-1.4 Request Revision."""
+        """UC-1.4 Request Revision. An editor sends a writer's article back
+        from review; the publisher sends an editor's article back from
+        sign-off, so the publisher's review is a full cycle, not read-only."""
         article = self.get_object()
+        role = request.user.role
+        Role = request.user.Role
+        if article.status == Article.Status.UNDER_REVIEW:
+            allowed = role in (Role.EDITOR, Role.ADMIN)
+        elif article.status == Article.Status.PENDING_SIGNOFF:
+            allowed = role in (Role.PUBLISHER, Role.ADMIN)
+        else:
+            return Response(
+                {"detail": "Revisions can be requested only on an article that is "
+                           "under review or awaiting sign-off."},
+                status=status.HTTP_409_CONFLICT)
+        if not allowed:
+            return Response({"detail": "This article is reviewed by "
+                                       + ("the publisher." if article.status ==
+                                          Article.Status.PENDING_SIGNOFF else "an editor.")},
+                            status=status.HTTP_403_FORBIDDEN)
+        if article.writer_id == request.user.id:
+            return Response({"detail": "You cannot review your own article."},
+                            status=status.HTTP_403_FORBIDDEN)
         serializer = RequestRevisionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(article=article, editor=request.user)
         notify(article.writer, Notification.Kind.REVISION,
                f'{request.user.get_full_name()} requested revisions on "{article.title}".',
-               f"/writer/compose/{article.id}")
+               compose_link(article))
+        return Response(ArticleDetailSerializer(article).data)
+
+    @action(detail=True, methods=["post"], url_path="set-category")
+    def set_category(self, request, pk=None):
+        """Give an article its category during review or sign-off, so one
+        that arrived without one can still move on."""
+        from . import categories as cats
+        article = self.get_object()
+        if article.status in (Article.Status.PUBLISHED, Article.Status.WITHDRAWN):
+            return Response({"detail": "A published or withdrawn article keeps its category."},
+                            status=status.HTTP_409_CONFLICT)
+        try:
+            name = cats.clean_article_category(request.data.get("category", ""))
+        except Exception:
+            name = ""
+        if not name:
+            return Response({"detail": "Choose a category from the list."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        article.category = name
+        article.save(update_fields=["category", "updated_at"])
         return Response(ArticleDetailSerializer(article).data)
 
     @action(detail=True, methods=["post"])
@@ -419,6 +477,10 @@ class ArticleViewSet(viewsets.ModelViewSet):
                            f"(this one is {article.get_status_display().lower()})."},
                 status=status.HTTP_409_CONFLICT,
             )
+
+        refusal = needs_category(article, "approving it")
+        if refusal:
+            return refusal
 
         latest = article.evaluations.order_by("-created_at").first()
         if article.returned_by_ai and not (latest and latest.is_overridden):
@@ -447,6 +509,12 @@ class ArticleViewSet(viewsets.ModelViewSet):
                 {"detail": "This article is not awaiting sign-off."},
                 status=status.HTTP_409_CONFLICT,
             )
+        if article.writer_id == request.user.id:
+            return Response({"detail": "You cannot sign off your own article."},
+                            status=status.HTTP_403_FORBIDDEN)
+        refusal = needs_category(article, "signing it off")
+        if refusal:
+            return refusal
 
         # Sign-off resolves the gate the same way an override does: the
         # article has been accepted on a person's judgement, so the flag no
@@ -473,6 +541,9 @@ class ArticleViewSet(viewsets.ModelViewSet):
         evaluation = article.evaluations.order_by("-created_at").first()
         if evaluation is None:
             return Response({"detail": "No AI evaluation to override."}, status=status.HTTP_409_CONFLICT)
+        refusal = needs_category(article, "approving it")
+        if refusal:
+            return refusal
 
         evaluation.is_overridden = True
         evaluation.override_reason = serializer.validated_data["reason"]
@@ -797,15 +868,20 @@ class ArticleViewSet(viewsets.ModelViewSet):
                            if v.submitted_by else f"{v.word_count} words"),
             })
 
+        # An editor's own article goes to the publisher, and comes back to
+        # its author, who is an editor: say so rather than "writer".
+        by_staff = bool(article.writer_id) and article.writer.role in (
+            article.writer.Role.EDITOR, article.writer.Role.ADMIN)
         for e in article.evaluations.all().order_by("created_at"):
             passed = e.overall_score >= settings.AI_PASSING_SCORE
             events.append({
                 "at": e.created_at,
                 "kind": "evaluated" if passed else "returned",
                 "title": f"Pre-screening scored {e.overall_score}",
-                "detail": ("Passed to the editor's queue" if passed
+                "detail": (("Passed to the publisher for sign-off" if by_staff
+                            else "Passed to the editor's queue") if passed
                            else f"Below the passing mark of {settings.AI_PASSING_SCORE}, "
-                                "returned to the writer"),
+                                f"returned to the {'author' if by_staff else 'writer'}"),
             })
             if e.is_overridden:
                 events.append({
@@ -1031,6 +1107,9 @@ class ArticleViewSet(viewsets.ModelViewSet):
         from apps.issues.models import Issue
 
         article = self.get_object()
+        refusal = needs_category(article, "placing it in an issue")
+        if refusal:
+            return refusal
         if article.status != Article.Status.APPROVED:
             return Response(
                 {"detail": "Only an approved article can be assigned to an issue."},

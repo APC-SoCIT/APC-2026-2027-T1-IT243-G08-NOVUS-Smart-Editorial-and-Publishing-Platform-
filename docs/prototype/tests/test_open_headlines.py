@@ -11,7 +11,8 @@ ASSIGN = "/api/editorial/articles/assign/"
 
 
 def headline(client, **extra):
-    return client.post(ASSIGN, {"title": "Coffee chains in Cebu", **extra}, format="json")
+    return client.post(ASSIGN, {"title": "Coffee chains in Cebu", "category": "Business", **extra},
+                       format="json")
 
 
 @pytest.mark.django_db

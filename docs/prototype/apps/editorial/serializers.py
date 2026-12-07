@@ -47,7 +47,9 @@ class RevisionNoteSerializer(serializers.ModelSerializer):
             "id", "article", "editor", "editor_name", "section",
             "note_type", "instruction", "priority", "created_at",
         ]
-        read_only_fields = ["id", "editor", "editor_name", "created_at"]
+        # The article comes from the URL, never the request body. Requiring
+        # it here refused every revision request the review page sent.
+        read_only_fields = ["id", "article", "editor", "editor_name", "created_at"]
 
     def get_editor_name(self, obj):
         """Null editor means the note came from the AI gate, not a person."""
@@ -67,7 +69,8 @@ class AssignArticleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Article
         fields = ["id", "title", "brief", "category", "writer", "deadline"]
-        extra_kwargs = {"writer": {"required": False, "allow_null": True}}
+        extra_kwargs = {"writer": {"required": False, "allow_null": True},
+                        "category": {"required": True, "allow_blank": False}}
 
     def validate_writer(self, value):
         if value is None:
@@ -78,7 +81,12 @@ class AssignArticleSerializer(serializers.ModelSerializer):
         return value
 
     def validate_category(self, value):
-        return categories.clean_article_category(value)
+        # Every topic belongs to a category from the start, so nothing
+        # moves through the pipeline uncategorised.
+        value = categories.clean_article_category(value)
+        if not value:
+            raise serializers.ValidationError("Choose a category.")
+        return value
 
     def create(self, validated_data):
         validated_data["assigned_by"] = self.context["request"].user

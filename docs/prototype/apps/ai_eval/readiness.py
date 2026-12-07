@@ -88,6 +88,11 @@ def check(article, user):
             "and the reader portal needs one."
         )
 
+    # ---- category -------------------------------------------------------
+    if not (article.category or "").strip():
+        reasons.append("Choose a category in Article details. Every article "
+                       "belongs to a section of the magazine before it is reviewed.")
+
     # ---- placeholders -----------------------------------------------------
     found = [label for pattern, label in PLACEHOLDERS if pattern.search(text)]
     if found:
