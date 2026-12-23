@@ -116,16 +116,16 @@ const when = (d) => new Date(d).toLocaleString('en-PH',
            padding: 10px 12px; border: 1px solid var(--nv-line); border-radius: 6px;
            margin-bottom: 6px; cursor: pointer; }
 .list li:hover { background: var(--nv-bg); }
-.list li.on { border-color: #b9c9e0; background: #f6f9fd; }
+.list li.on { border-color: var(--nv-accent); background: var(--nv-accent-soft); }
 .meta b { display: block; font-size: 14px; }
 .meta em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
 .words { font-size: 13px; color: var(--nv-text-faint); }
 .detail { margin-top: 14px; border-top: 1px solid var(--nv-line); padding-top: 14px; }
 .dhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .tabs { display: flex; gap: 4px; }
-.tabs button { border: 1px solid #ddd; background: var(--nv-surface); border-radius: 5px;
+.tabs button { border: 1px solid var(--nv-line-strong); background: var(--nv-surface); border-radius: 5px;
                padding: 5px 11px; font-size: 13px; cursor: pointer; }
-.tabs button.on { background: var(--nv-navy-2); color: #fff; border-color: #1a2744; }
+.tabs button.on { background: var(--nv-navy-2); color: #fff; border-color: var(--nv-navy-2); }
 .tchange { font-size: 13px; color: var(--warn); background: var(--warn-bg);
            padding: 8px 11px; border-radius: 6px; margin: 0 0 10px; }
 .content { max-height: 320px; overflow-y: auto; font-size: 14px; line-height: 1.65;
@@ -133,7 +133,7 @@ const when = (d) => new Date(d).toLocaleString('en-PH',
 .content :deep(p) { margin: 0 0 12px; }
 .diff p { margin: 0 0 7px; font-size: 14px; line-height: 1.55;
           padding: 7px 11px; border-radius: 5px; }
-.diff p.added { background: #eef8f2; color: var(--ok); }
+.diff p.added { background: var(--ok-bg); color: var(--ok); }
 .diff p.removed { background: var(--bad-bg); color: var(--bad); text-decoration: line-through; }
 .mark { font-weight: 700; margin-right: 6px; }
 .muted { color: var(--nv-text-faint); font-size: 14px; }

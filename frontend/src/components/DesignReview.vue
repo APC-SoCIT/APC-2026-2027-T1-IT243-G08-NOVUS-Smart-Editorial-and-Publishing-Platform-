@@ -140,7 +140,7 @@ em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
 .file { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0;
         font-size: 14px; font-weight: 600; color: var(--info); }
 .dnotes { font-size: 14px; color: var(--nv-text-muted); margin: 12px 0 0; line-height: 1.55;
-          border-left: 3px solid #eee; padding-left: 10px; }
+          border-left: 3px solid var(--nv-line-strong); padding-left: 10px; }
 .composer { margin-top: 12px; }
 textarea { width: 100%; padding: 9px; border: 1px solid var(--nv-line-strong); border-radius: 6px;
            font-family: inherit; font-size: 14px; resize: vertical; }
@@ -149,12 +149,12 @@ textarea { width: 100%; padding: 9px; border: 1px solid var(--nv-line-strong); b
          border-radius: 6px; cursor: pointer; font-size: 14px; }
 .primary { flex: 1; padding: 10px; border: 0; background: var(--nv-navy-2); color: #fff;
            border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
-.warn { flex: 1; padding: 10px; border: 0; background: #b5651d; color: #fff;
+.warn { flex: 1; padding: 10px; border: 0; background: var(--warn-solid); color: #fff;
         border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
 button:disabled { opacity: .55; }
 .settled { list-style: none; padding: 0; margin: 0; }
 .settled li { display: flex; justify-content: space-between; align-items: center;
-              border: 1px solid #f0f0f0; border-radius: 8px; padding: 11px 14px; margin-bottom: 7px; }
+              border: 1px solid var(--nv-line); border-radius: 8px; padding: 11px 14px; margin-bottom: 7px; }
 .badge { font-size: 13px; padding: 4px 10px; border-radius: 12px; }
 .badge.approved { background: var(--ok-bg); color: var(--ok); }
 .badge.revision_requested { background: var(--warn-bg); color: var(--warn); }

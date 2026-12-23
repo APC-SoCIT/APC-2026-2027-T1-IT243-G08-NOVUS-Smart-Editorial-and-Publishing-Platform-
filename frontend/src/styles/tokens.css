@@ -51,7 +51,10 @@
   --ok: #1c6b45;   --ok-bg: #eaf7f0;   --ok-line: #c9e6d4;
   --warn: #8a5a12; --warn-bg: #fdf6e8; --warn-line: #f0d9b5;
   --bad: #9e2f2f;  --bad-bg: #fdeeee;  --bad-line: #f0cfcf;
-  --info: #2b5a8f; --info-bg: #eaf1fb;
+  --info: #2b5a8f; --info-bg: #eaf1fb; --info-line: #cfe0f5;
+  /* Fills that carry white text. The same in both themes: --warn and --bad
+     turn pale in the dark, and white on them could not be read. */
+  --ok-solid: #1c6b45; --warn-solid: #8a5a12; --bad-solid: #9e2f2f;
 
   /* ---- type ---- */
   --font-ui:    system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -173,6 +176,18 @@ button { font-family: inherit; }
   --focus-ring: 0 0 0 3px rgba(107,163,221,.45);
 
   color-scheme: dark;
+}
+
+/* Paper is white whichever theme is on screen, so a dark page prints in the
+   light colours rather than as pale grey text on nothing. */
+@media print {
+  [data-theme="dark"] {
+    --nv-bg: #fff; --nv-surface: #fff; --nv-line: #d7dbe0; --nv-line-strong: #b9c0c8;
+    --nv-text: #16202f; --nv-text-muted: #4a5563; --nv-text-faint: #616a76;
+    --ok: #1c6b45; --warn: #8a5a12; --bad: #9e2f2f; --info: #2b5a8f;
+    --ok-bg: #eaf7f0; --warn-bg: #fdf6e8; --bad-bg: #fdeeee; --info-bg: #eaf1fb;
+    color-scheme: light;
+  }
 }
 
 /* Form controls and charts need telling; they do not inherit. */

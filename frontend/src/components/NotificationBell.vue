@@ -190,7 +190,7 @@ const groups = computed(() => {
         padding: 0 14px; font-size: 14px; cursor: pointer;
         color: var(--nv-text); }
 .bell.active { background: var(--nv-bg); border-color: var(--nv-text-faint); }
-.badge { position: absolute; top: -7px; right: -7px; background: #c0392b; color: #fff;
+.badge { position: absolute; top: -7px; right: -7px; background: var(--bad-solid); color: #fff;
          font-size: 13px; min-width: 18px; height: 18px; border-radius: 9px;
          display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
 .panel { position: absolute; right: 0; top: calc(100% + 6px); width: 320px; background: var(--nv-surface);
@@ -199,7 +199,7 @@ const groups = computed(() => {
 .phead { display: flex; justify-content: space-between; align-items: center;
          padding: 11px 14px; border-bottom: 1px solid var(--nv-line); font-size: 13px;
          letter-spacing: .5px; text-transform: uppercase; color: var(--nv-text-muted); }
-.mark { border: 0; background: none; color: var(--nv-accent); font-size: 13px; cursor: pointer; }
+.mark { border: 0; background: none; color: var(--info); font-size: 13px; cursor: pointer; }
 ul { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; }
 li { padding: 11px 14px; border-bottom: 1px solid var(--nv-line);
      cursor: pointer; color: var(--nv-text); }

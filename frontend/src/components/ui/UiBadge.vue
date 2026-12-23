@@ -45,5 +45,5 @@ const text = computed(() =>
 .ok   { background: var(--ok-bg);   color: var(--ok);   border-color: var(--ok-line); }
 .warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
 .bad  { background: var(--bad-bg);  color: var(--bad);  border-color: var(--bad-line); }
-.info { background: var(--info-bg); color: var(--info); border-color: #cfe0f5; }
+.info { background: var(--info-bg); color: var(--info); border-color: var(--info-line); }
 </style>

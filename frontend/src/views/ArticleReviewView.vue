@@ -30,6 +30,7 @@ const id = route.params.id
 
 const article = ref(null)
 const loading = ref(true)
+const loadError = ref('')
 const busy = ref(false)
 const error = ref('')
 
@@ -75,9 +76,14 @@ const reviewState = computed(() => {
 })
 
 async function load() {
-  const { data } = await api.get(`/editorial/articles/${id}/`)
-  article.value = data
-  loading.value = false
+  try {
+    const { data } = await api.get(`/editorial/articles/${id}/`)
+    article.value = data
+  } catch (e) {
+    if (!article.value) loadError.value = e.response?.status === 404
+      ? 'This article could not be found. It may have been withdrawn, or it is not yours to review.'
+      : 'This article could not be loaded. Check your connection and refresh the page.'
+  } finally { loading.value = false }
 }
 onMounted(load)
 
@@ -429,7 +435,9 @@ const pullBackNow = () => act(async () => {
       @cancel="confirmSignOff = false" />
   </StaffLayout>
 
-  <p v-else class="loading">Loading…</p>
+  <StaffLayout v-else title="Article review" :back="home">
+    <p class="loading" :role="loadError ? 'alert' : 'status'">{{ loadError || 'Loading…' }}</p>
+  </StaffLayout>
 
   <!-- Override lives in a modal: it is a recorded decision, and an inline
        panel below a long article was invisible from the button that opened it. -->
@@ -532,7 +540,7 @@ textarea { width: 100%; padding: 10px; border: 1px solid var(--nv-line-strong);
 
 .actions { display: flex; gap: 10px; margin-top: var(--s-5); }
 .catneed { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
-           flex-wrap: wrap; background: #fdf3e7; border: 1px solid #f0c48a; color: #7a4a00;
+           flex-wrap: wrap; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn);
            border-radius: var(--r-md); padding: 12px 16px; margin-bottom: var(--s-4); font-size: 14px; }
 .catpick { display: flex; gap: 8px; align-items: center; min-width: 300px; }
 .catpick .primary { flex: none; padding: 9px 16px; }
@@ -544,7 +552,7 @@ textarea { width: 100%; padding: 10px; border: 1px solid var(--nv-line-strong);
 .primary { flex: 1; padding: 12px; border: 0; background: var(--nv-navy-2);
            color: #fff; border-radius: var(--r-sm); font-weight: 600;
            cursor: pointer; font-family: inherit; font-size: 14px; }
-button.warn { flex: 1; padding: 12px; border: 0; background: var(--warn); color: #fff;
+button.warn { flex: 1; padding: 12px; border: 0; background: var(--warn-solid); color: #fff;
         border-radius: var(--r-sm); font-weight: 600; cursor: pointer;
         font-family: inherit; font-size: 14px; }
 button:disabled { opacity: .55; cursor: not-allowed; }
@@ -596,7 +604,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .oacts button { flex: 1; padding: 12px; border-radius: var(--r-sm);
                 font-weight: 600; font-size: 14px; cursor: pointer;
                 font-family: inherit; }
-.owarn { border: 0; background: var(--warn); color: #fff; }
+.owarn { border: 0; background: var(--warn-solid); color: #fff; }
 
 .fade-enter-active, .fade-leave-active { transition: opacity var(--dur-base); }
 .fade-enter-from, .fade-leave-to { opacity: 0; }

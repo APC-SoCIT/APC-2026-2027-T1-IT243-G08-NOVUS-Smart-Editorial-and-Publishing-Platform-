@@ -317,8 +317,8 @@ const EMPTY = {
          border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
          margin-bottom: var(--s-5); font-size: 15px; color: var(--bad); }
 .alert b { font-weight: 700; }
-.alert span { color: #7a3a3a; }
-.alink { margin-left: auto; background: var(--bad); color: #fff; border: 0;
+.alert span { color: var(--bad); }
+.alink { margin-left: auto; background: var(--bad-solid); color: #fff; border: 0;
          border-radius: var(--r-sm); padding: 7px 16px; font-size: 14px;
          font-weight: 600; cursor: pointer; }
 
@@ -389,7 +389,7 @@ const EMPTY = {
             border: 1px solid var(--nv-line-strong); border-radius: var(--r-sm);
             background: var(--nv-surface); color: var(--nv-text); cursor: pointer;
             font-family: inherit; flex-shrink: 0; }
-.reassign:hover { border-color: var(--nv-navy-2); color: var(--nv-navy-2); }
+.reassign:hover { border-color: var(--nv-accent); color: var(--info); }
 
 /* ---- rail ---- */
 .glance { background: var(--nv-surface); border: 1px solid var(--nv-line);

@@ -49,13 +49,13 @@ defineProps({
          border-color: var(--nv-line-strong); }
 .ghost:hover:not(:disabled) { background: var(--nv-bg); border-color: var(--nv-text-faint); }
 
-.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+.danger { background: var(--bad-solid); color: #fff; border-color: var(--bad-solid); }
 .danger:hover:not(:disabled) { filter: brightness(1.1); }
 
-.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+.warn { background: var(--warn-solid); color: #fff; border-color: var(--warn-solid); }
 .warn:hover:not(:disabled) { filter: brightness(1.1); }
 
-.quiet { background: transparent; color: var(--nv-accent); border-color: transparent;
+.quiet { background: transparent; color: var(--info); border-color: transparent;
          font-weight: 500; }
 .quiet:hover:not(:disabled) { background: var(--nv-accent-soft); }
 

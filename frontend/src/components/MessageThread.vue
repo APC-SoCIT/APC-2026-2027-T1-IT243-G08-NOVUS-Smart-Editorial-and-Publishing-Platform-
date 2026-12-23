@@ -96,12 +96,12 @@ h5 { margin: 0 0 5px; font-size: 13px; letter-spacing: .5px;
 .list { max-height: 320px; overflow-y: auto; margin-bottom: 14px; }
 .msg { display: flex; margin-bottom: 10px; }
 .msg.mine { justify-content: flex-end; }
-.bubble { max-width: 80%; background: #f4f6f8; border-radius: 10px; padding: 10px 13px; }
-.msg.mine .bubble { background: #e8f0fa; }
+.bubble { max-width: 80%; background: var(--nv-bg); border: 1px solid var(--nv-line); color: var(--nv-text); border-radius: 10px; padding: 10px 13px; }
+.msg.mine .bubble { background: var(--info-bg); border-color: var(--info-line); }
 .who { display: flex; gap: 7px; align-items: baseline; margin-bottom: 4px; }
 .who b { font-size: 14px; }
-.role { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: #8a97a8; }
-.who small { font-size: 13px; color: var(--nv-text-faint); margin-left: auto; }
+.role { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--nv-text-muted); }
+.who small { font-size: 13px; color: var(--nv-text-muted); margin-left: auto; }
 .bubble p { margin: 0; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
 .compose { display: flex; gap: 8px; }
 textarea { flex: 1; padding: 9px; border: 1px solid var(--nv-line-strong); border-radius: 6px;

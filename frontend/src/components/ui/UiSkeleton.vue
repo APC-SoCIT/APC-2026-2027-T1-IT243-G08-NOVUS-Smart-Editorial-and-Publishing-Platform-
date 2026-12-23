@@ -35,7 +35,7 @@ defineProps({
 </template>
 
 <style scoped>
-.sh { background: linear-gradient(90deg, #eef0f3 25%, #f6f7f9 50%, #eef0f3 75%);
+.sh { background: linear-gradient(90deg, var(--nv-line) 25%, var(--nv-bg) 50%, var(--nv-line) 75%);
       background-size: 200% 100%; animation: shimmer 1.4s infinite;
       border-radius: var(--r-sm); }
 @keyframes shimmer { to { background-position: -200% 0; } }

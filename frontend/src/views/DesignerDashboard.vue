@@ -342,7 +342,7 @@ const grouped = computed(() => {
          background: var(--warn-bg); border: 1px solid var(--warn-line);
          border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
          margin-bottom: var(--s-5); font-size: 15px; color: var(--warn); }
-.alert span { flex: 1; color: #7a5a2a; }
+.alert span { flex: 1; color: var(--warn); }
 
 .toolbar { margin-bottom: var(--s-5); }
 .tabs { display: flex; gap: var(--s-1); }

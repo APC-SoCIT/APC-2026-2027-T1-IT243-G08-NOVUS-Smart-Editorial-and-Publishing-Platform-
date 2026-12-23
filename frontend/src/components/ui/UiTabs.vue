@@ -47,12 +47,12 @@ button { display: inline-flex; align-items: center; gap: var(--s-2);
          transition: color var(--dur-fast) var(--ease-out),
                      border-color var(--dur-fast) var(--ease-out); }
 button:hover { color: var(--nv-text); }
-button.on { color: var(--nv-navy-2); border-bottom-color: var(--nv-navy-2);
+button.on { color: var(--nv-text); border-bottom-color: var(--nv-accent);
             font-weight: 600; }
 .count { font-size: var(--t-xs); font-weight: 600; min-width: 20px;
          padding: 1px var(--s-2); border-radius: var(--r-full);
          background: var(--nv-bg); color: var(--nv-text-muted); }
 button.on .count { background: var(--nv-navy-2); color: #fff; }
 .count.alert { background: var(--bad-bg); color: var(--bad); }
-button.on .count.alert { background: var(--bad); color: #fff; }
+button.on .count.alert { background: var(--bad-solid); color: #fff; }
 </style>
