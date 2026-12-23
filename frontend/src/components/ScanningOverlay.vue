@@ -128,7 +128,7 @@ const unavailable = () => props.result?.overall_score === null
           </div>
 
           <button class="continue" @click="emit('done')">
-            {{ passed() ? 'Back to Home' : 'View the notes' }}
+            {{ passed() || unavailable() ? 'Back to Home' : 'View the notes' }}
           </button>
         </template>
 

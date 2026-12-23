@@ -3,6 +3,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
 import EvaluationPanel from '../components/EvaluationPanel.vue'
+import QuickFixes from '../components/QuickFixes.vue'
 import AuthorshipPanel from '../components/AuthorshipPanel.vue'
 import PublishingPanel from '../components/PublishingPanel.vue'
 import MessageThread from '../components/MessageThread.vue'
@@ -103,6 +104,28 @@ async function act(fn, stay = false) {
     error.value = e.response?.data?.detail || 'Action failed.'
   } finally { busy.value = false }
 }
+
+/* A good article can still hold a typo. Whoever reviews it settles the AI's
+   line edits first; the server refuses an approval with any left open. */
+const fixBusy = ref(null)
+const fixError = ref('')
+const mayFix = computed(() => ['review', 'signoff'].includes(reviewState.value)
+  && article.value?.writer !== auth.user?.id)
+const fixesLeft = computed(() => (article.value?.latest_evaluation?.fixes || [])
+  .filter((f) => f.state === 'pending').length)
+async function runFix(key, path) {
+  if (fixBusy.value) return
+  fixError.value = ''
+  fixBusy.value = key
+  try {
+    await api.post(`/editorial/articles/${id}/fixes/${path}/`)
+  } catch (e) {
+    fixError.value = e.response?.data?.detail || 'Could not update that fix.'
+  }
+  try { await load() } finally { fixBusy.value = null }
+}
+const decideFix = (f, decision) => runFix(f.id, `${f.id}/${decision}`)
+const applyAllFixes = () => runFix('all', 'apply-all')
 
 const approve = () => act(() => api.post(`/editorial/articles/${id}/approve/`))
 const doApprove = () => { confirmApprove.value = false; approve() }
@@ -217,6 +240,14 @@ const pullBackNow = () => act(async () => {
       :evaluation="article.latest_evaluation"
       :returned-by-ai="article.returned_by_ai"
       :threshold="70" />
+    <div v-else-if="article.assessment_missing" class="noscore" role="status">
+      <b>No AI assessment for this version.</b>
+      The service did not answer when it was submitted, so read it for grammar as well as content.
+    </div>
+
+    <QuickFixes v-if="mayFix" class="fixes" audience="reviewer"
+                :evaluation="article.latest_evaluation" :busy="fixBusy" :can-edit="mayFix"
+                :error="fixError" @decide="decideFix" @apply-all="applyAllFixes" />
 
     <AuthorshipPanel :declared="article.ai_use_declared" :check="article.ai_check" />
 
@@ -341,8 +372,8 @@ const pullBackNow = () => act(async () => {
            an editor runs on a writer's copy, ending in sign-off. -->
       <template v-else-if="reviewState === 'signoff'">
         <button class="ghost" @click="startRevision">Request Revisions</button>
-        <button class="primary" :disabled="busy || noCategory"
-                :title="noCategory ? 'Give it a category first' : ''"
+        <button class="primary" :disabled="busy || noCategory || fixesLeft > 0"
+                :title="noCategory ? 'Give it a category first' : fixesLeft ? 'Settle the quick fixes first' : ''"
                 @click="confirmSignOff = true">Sign off</button>
       </template>
 
@@ -364,8 +395,8 @@ const pullBackNow = () => act(async () => {
       <template v-else>
         <button class="ghost" @click="withdrawOpen = true">Withdraw</button>
         <button class="ghost" @click="startRevision">Request Revisions</button>
-        <button class="primary" :disabled="busy || noCategory"
-                :title="noCategory ? 'Give it a category first' : ''"
+        <button class="primary" :disabled="busy || noCategory || fixesLeft > 0"
+                :title="noCategory ? 'Give it a category first' : fixesLeft ? 'Settle the quick fixes first' : ''"
                 @click="confirmApprove = true">Approve</button>
       </template>
     </div>
@@ -442,6 +473,10 @@ const pullBackNow = () => act(async () => {
 .topline { display: flex; justify-content: space-between; align-items: center;
            gap: var(--s-4); margin-bottom: var(--s-4); flex-wrap: wrap; }
 .topline > * { flex: 0 0 auto; }
+.noscore { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn);
+           border-radius: var(--r-md); padding: 14px 16px; font-size: 14px; line-height: 1.6; }
+.noscore b { display: block; }
+.fixes { margin-top: var(--s-4); }
 .loading { padding: 60px; text-align: center; color: var(--nv-text-faint); }
 
 /* Copy on the left at a readable measure, reference on the right. Stacking

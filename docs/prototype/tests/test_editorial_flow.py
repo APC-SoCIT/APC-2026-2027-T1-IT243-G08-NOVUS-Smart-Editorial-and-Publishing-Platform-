@@ -756,12 +756,12 @@ class TestQuickFixes:
         assert a.status == Article.Status.REVISION_REQUESTED
         assert a.evaluations.first().fixes == []
 
-    def test_a_pass_gets_no_fixes(self, auth_client, writer, monkeypatch):
+    def test_a_pass_keeps_its_fixes_for_the_reviewer(self, auth_client, writer, monkeypatch):
         aid, sub = self._submit(auth_client(writer), monkeypatch, 85)
         assert sub.data["verdict"] == "PASS"
         a = Article.objects.get(pk=aid)
         assert a.status == Article.Status.UNDER_REVIEW
-        assert a.evaluations.first().fixes == []
+        assert len(a.evaluations.first().fixes) == 2
 
     def test_applying_a_fix_changes_exactly_that_passage(self, auth_client, writer, monkeypatch):
         from apps.ai_eval.models import FixDecision
@@ -802,6 +802,8 @@ class TestQuickFixes:
         c = auth_client(writer)
         aid, _ = self._submit(c, monkeypatch, 55)
         Article.objects.filter(pk=aid).update(status=Article.Status.UNDER_REVIEW)
+        assert c.post(f"/api/editorial/articles/{aid}/fixes/f1/apply/").status_code == 403
+        Article.objects.filter(pk=aid).update(status=Article.Status.APPROVED)
         assert c.post(f"/api/editorial/articles/{aid}/fixes/f1/apply/").status_code == 409
 
     def test_resolving_every_fix_lifts_the_cooldown(self, auth_client, writer, monkeypatch):

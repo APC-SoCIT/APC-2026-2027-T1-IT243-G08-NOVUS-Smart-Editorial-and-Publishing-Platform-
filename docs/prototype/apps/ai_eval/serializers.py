@@ -31,16 +31,17 @@ class ArticleEvaluationSerializer(serializers.ModelSerializer):
         return counts
 
     def get_accepted_history(self, obj):
-        """Every AI fix the writer accepted on this article, across all of its
+        """Every AI fix accepted on this article, across all of its
         assessments, oldest first. A resubmission creates a new assessment
         with no fixes of its own, so reading only the latest one would hide
         what the machine changed from the editor who approves the copy."""
         from .models import FixDecision
         out = []
         for ev in obj.article.evaluations.order_by("created_at").prefetch_related("fix_decisions"):
-            taken = {d.fix_id for d in ev.fix_decisions.all()
+            taken = {d.fix_id: d.decided_by_id for d in ev.fix_decisions.all()
                      if d.action == FixDecision.Action.ACCEPTED}
             out += [{"id": f"{ev.id}-{f['id']}", "original": f["original"],
-                     "replacement": f["replacement"]}
+                     "replacement": f["replacement"],
+                     "by_writer": taken[f["id"]] == obj.article.writer_id}
                     for f in (ev.fixes or []) if f.get("id") in taken]
         return out

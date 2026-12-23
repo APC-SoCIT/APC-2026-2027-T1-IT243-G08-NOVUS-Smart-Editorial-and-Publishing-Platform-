@@ -134,7 +134,8 @@ class ArticleListSerializer(serializers.ModelSerializer):
         return f"Issue {obj.issue.number} — {obj.issue.title}" if obj.issue_id else None
 
     def get_latest_score(self, obj):
-        latest = obj.evaluations.order_by("-created_at").first()
+        from apps.ai_eval.current import current_evaluation
+        latest = current_evaluation(obj)
         return latest.overall_score if latest else None
 
     def get_image_count(self, obj):
@@ -150,6 +151,7 @@ class ArticleDetailSerializer(serializers.ModelSerializer):
     is_overdue = serializers.BooleanField(read_only=True)
     days_to_deadline = serializers.IntegerField(read_only=True, allow_null=True)
     latest_evaluation = serializers.SerializerMethodField()
+    assessment_missing = serializers.SerializerMethodField()
     writer_name = serializers.SerializerMethodField()
 
     hero_image = RelativeImageField(required=False, allow_null=True)
@@ -164,7 +166,7 @@ class ArticleDetailSerializer(serializers.ModelSerializer):
             "hero_image", "hero_caption", "excerpt", "slug",
             "reading_time", "is_featured", "images",
             "assigned_by", "revision_notes", "versions", "is_premium",
-            "latest_evaluation", "ai_use_declared", "ai_check",
+            "latest_evaluation", "assessment_missing", "ai_use_declared", "ai_check",
             "created_at", "updated_at",
         ]
         read_only_fields = [
@@ -179,9 +181,15 @@ class ArticleDetailSerializer(serializers.ModelSerializer):
     def get_latest_evaluation(self, obj):
         """UC-1.5: the narrative brief is shown to the Editor as draft notes and
         to the Writer as read-only guidance."""
+        from apps.ai_eval.current import current_evaluation
         from apps.ai_eval.serializers import ArticleEvaluationSerializer
-        latest = obj.evaluations.order_by("-created_at").first()
+        latest = current_evaluation(obj)
         return ArticleEvaluationSerializer(latest).data if latest else None
+
+    def get_assessment_missing(self, obj):
+        """The latest submission went to review without an AI assessment."""
+        from apps.ai_eval.current import assessment_missing
+        return assessment_missing(obj)
 
 
 class ArticleCreateSerializer(serializers.ModelSerializer):

@@ -201,6 +201,41 @@ async function decideFix(fix, decision) {
   }
 }
 
+async function applyAllFixes() {
+  if (fixBusy.value) return
+  fixError.value = ''
+  if (dirty.value && !(await save(true))) {
+    fixError.value = 'Save your changes before applying fixes.'
+    return
+  }
+  fixBusy.value = 'all'
+  editor.value?.setEditable(false)
+  try {
+    const { data } = await api.post(`/editorial/articles/${articleId.value}/fixes/apply-all/`)
+    evaluation.value = data.evaluation
+    editor.value?.commands.setContent(data.body, false)
+    dirty.value = false
+  } catch (e) {
+    fixError.value = e.response?.data?.detail || 'Could not apply the fixes.'
+  } finally {
+    editor.value?.setEditable(canEdit.value)
+    fixBusy.value = null
+  }
+}
+
+/* Fixes left undecided stop a resubmission. Say so before the confirmation
+   question, not after it. The server is asked again because a passage the
+   writer has since corrected by hand no longer counts. */
+async function fixesLeft() {
+  if (!(evaluation.value?.fixes || []).some((f) => f.state === 'pending')) return 0
+  if (dirty.value && !(await save(true))) return 0
+  try {
+    const { data } = await api.get(`/editorial/articles/${articleId.value}/`)
+    evaluation.value = data.latest_evaluation
+  } catch { return 0 }   // submit() reports the server's own reasons
+  return (evaluation.value?.fixes || []).filter((f) => f.state === 'pending').length
+}
+
 /* Who reviews this next: an editor's own article goes to the publisher for
    sign-off, since nobody approves their own copy. */
 const reviewer = computed(() => (['EDITOR', 'ADMIN'].includes(auth.role) ? 'publisher' : 'editor'))
@@ -208,6 +243,16 @@ const reviewerText = computed(() =>
   reviewer.value === 'publisher' ? 'the publisher for sign-off' : 'the editor')
 
 async function submit() {
+  const left = await fixesLeft()
+  if (left) {
+    error.value = `${left} quick fix${left === 1 ? '' : 'es'} still need${left === 1 ? 's' : ''} a decision. Apply or dismiss ${left === 1 ? 'it' : 'each one'}, then submit.`
+    reasons.value = []
+    const el = document.getElementById('quick-fixes')
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el?.focus({ preventScroll: true })
+    return
+  }
+  error.value = ''
   // Panel comment 8: the writer declares how much AI helped. The editor sees
   // this beside the AI-likelihood check; neither decides anything alone.
   const aiUse = await confirm({
@@ -241,7 +286,8 @@ async function submit() {
 }
 
 function finishScan() {
-  const passed = (scanResult.value?.overall_score ?? 0) >= 70
+  // No score means the AI was unavailable and the article went on to review.
+  const passed = scanResult.value?.gate !== 'RETURNED'
   scanning.value = false
   if (passed) router.push(['EDITOR', 'ADMIN'].includes(auth.role) ? '/editor' : '/writer')
   else loadArticle()
@@ -401,7 +447,7 @@ const back = () => router.push(['EDITOR', 'ADMIN'].includes(auth.role) ? '/edito
                        :returned-by-ai="returnedByAi" :threshold="70" />
 
       <QuickFixes v-if="evaluation" :evaluation="evaluation" :busy="fixBusy"
-                  :can-edit="canEdit" :error="fixError" @decide="decideFix" />
+                  :can-edit="canEdit" :error="fixError" @decide="decideFix" @apply-all="applyAllFixes" />
 
       <MessageThread v-if="articleId" :article-id="articleId" />
 

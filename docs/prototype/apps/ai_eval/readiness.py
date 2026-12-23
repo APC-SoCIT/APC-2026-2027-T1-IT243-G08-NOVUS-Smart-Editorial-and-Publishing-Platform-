@@ -113,6 +113,17 @@ def check(article, user):
     if words >= MIN_WORDS and not re.search(r"[.!?]", text):
         reasons.append("The copy contains no sentence endings.")
 
+    # ---- quick fixes left undecided ----------------------------------------
+    from apps.ai_eval.current import current_evaluation
+    from apps.ai_eval.fixes import pending_fixes
+    left = len(pending_fixes(current_evaluation(article)))
+    if left:
+        reasons.append(
+            f"{left} quick fix{'es' if left != 1 else ''} from the last assessment "
+            f"still need{'s' if left == 1 else ''} a decision. Apply or dismiss "
+            f"{'each one' if left != 1 else 'it'} in the Quick fixes panel."
+        )
+
     # ---- unchanged resubmission -------------------------------------------
     last = article.evaluations.order_by("-created_at").first()
     if last and last.content_hash and last.content_hash == content_hash(article):
