@@ -5,6 +5,7 @@ import api from '../services/api'
 import { longDate } from '../composables/useDates'
 import StaffLayout from '../components/StaffLayout.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import PdfCard from '../components/PdfCard.vue'
 import { confirm } from '../composables/useConfirm'
 
 const route = useRoute()
@@ -138,9 +139,9 @@ const subtitle = computed(() => {
     <div v-if="issue.design" class="design">
       <div class="meta">
         <span class="t">{{ issue.design.version }}</span>
-        <em>{{ issue.design.designer_name }} · {{ issue.design.file_name }}</em>
+        <em>{{ issue.design.designer_name }}</em>
       </div>
-      <a :href="issue.design.file" target="_blank" class="view">Open</a>
+      <PdfCard v-if="issue.design.file" :design="issue.design" />
     </div>
     <p v-else class="empty">No approved layout yet.</p>
 
@@ -275,7 +276,7 @@ em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
 .badge { font-size: 13px; padding: 4px 10px; border-radius: 12px; text-transform: capitalize; }
 .badge.ok { background: var(--ok-bg); color: var(--ok); }
 .badge.wip { background: var(--warn-bg); color: var(--warn); }
-.view { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--info); }
+.design { flex-wrap: wrap; align-items: flex-start; gap: 12px; }
 .publish { width: 100%; margin-top: 26px; padding: 15px; border: 0; background: var(--nv-navy-2);
            color: #fff; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; }
 .publish:disabled { opacity: .4; cursor: not-allowed; }

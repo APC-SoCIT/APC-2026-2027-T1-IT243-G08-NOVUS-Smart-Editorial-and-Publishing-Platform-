@@ -18,7 +18,7 @@ function onKeydown(e) {
   if (!props.open) return
   // A confirmation open on top owns the keyboard: Escape cancels it, not
   // this panel and whatever was typed in it.
-  if (document.querySelector('[aria-modal="true"]')) return
+  if ([...document.querySelectorAll('[aria-modal="true"]')].some(m => m !== panel.value)) return
   if (e.key === 'Escape') { emit('close'); return }
   if (e.key !== 'Tab' || !panel.value) return
 
@@ -79,7 +79,7 @@ onUnmounted(() => {
 .scrim { position: fixed; inset: 0; background: rgba(13,21,38,.45);
          backdrop-filter: blur(2px); z-index: 70; }
 .panel { position: fixed; top: 0; right: 0; bottom: 0; width: 480px;
-         max-width: 92vw; background: var(--nv-surface); z-index: 71;
+         max-width: 92%; background: var(--nv-surface); z-index: 71;
          display: flex; flex-direction: column;
          box-shadow: -8px 0 40px rgba(13,21,38,.18); }
 
