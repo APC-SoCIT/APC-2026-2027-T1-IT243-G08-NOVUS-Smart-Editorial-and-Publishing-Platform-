@@ -8,6 +8,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
+import NovusLogo from '../components/NovusLogo.vue'
 import { useAuthStore } from '../stores/auth'
 import { useSide } from '../composables/useSide'
 
@@ -77,6 +78,7 @@ function signOut() {
         <router-link to="/read" aria-label="BOSS Magazine PH home"><img src="/boss-logo.png" alt="BOSS Magazine PH" /></router-link>
         <router-link to="/read" class="back">Back to the magazine</router-link>
       </div>
+      <NovusLogo v-else class="nv-logo" />
     <form class="card" novalidate @submit.prevent="submit">
       <p class="eyebrow">Account security</p>
       <h1>Change your password</h1>
@@ -126,22 +128,23 @@ function signOut() {
 </template>
 
 <style scoped>
-.cp { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px;
+.cp { min-height: var(--nv-screen, 100vh); display: grid; place-items: center; align-content: center; padding: 32px 16px;
       background: var(--nv-bg, #f5f7fb); }
+.nv-logo { width: 168px; margin-bottom: 24px; color: var(--nv-text); }
 .card { box-sizing: border-box; width: 100%; max-width: 420px; padding: 32px;
         border-radius: 14px; background: var(--nv-surface, #fff);
         border: 1px solid var(--nv-line, #e2e7f0); }
-.eyebrow { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .14em;
+.eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em;
            text-transform: uppercase; color: var(--nv-text-muted, #5b6b8c); }
 h1 { margin: 6px 0 8px; font-size: 26px; color: var(--nv-text, #0f1a33); }
 .sub { margin: 0 0 20px; font-size: 14px; color: var(--nv-text-muted, #56627a); }
-.notice { margin: 0 0 20px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
+.notice { margin: 0 0 20px; padding: 10px 12px; border-radius: 8px; font-size: 14px;
           background: rgba(178, 106, 0, .1); color: var(--warn, #8a5300); }
-.ok { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
+.ok { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 14px;
       background: var(--ok-bg, #e8f6ee); color: var(--ok, #1c6b45); }
-.alert { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
+.alert { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 14px;
          background: var(--bad-bg, #fdecec); color: var(--bad, #b42318); }
-label { display: block; margin: 14px 0 6px; font-size: 12px; font-weight: 700;
+label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 700;
         letter-spacing: .06em; text-transform: uppercase; color: var(--nv-text, #3c4a66); }
 input[type="password"], input[type="text"] {
   box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border-radius: 9px;
@@ -149,14 +152,15 @@ input[type="password"], input[type="text"] {
   font: inherit; font-size: 14.5px; color: var(--nv-text, #0f1a33); }
 input:focus { outline: none; border-color: #3d5ba9; box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
 input[aria-invalid="true"] { border-color: var(--bad, #b42318); }
-.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px;
+.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px;
          font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--nv-text-muted, #56627a); }
-.err { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 12.5px; color: var(--bad, #b42318); }
-.rules { margin: 18px 0; padding: 12px 14px 12px 30px; border-radius: 9px; font-size: 12.5px;
+.err { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 13px; color: var(--bad, #b42318); }
+.rules { margin: 18px 0; padding: 12px 14px 12px 30px; border-radius: 9px; font-size: 13px;
          line-height: 1.7; background: var(--nv-bg, #f5f7fb); color: var(--nv-text-muted, #56627a); }
 .primary { box-sizing: border-box; width: 100%; height: 46px; border: 0; border-radius: 10px;
-           background: #0f1a33; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+           background: var(--nv-navy-2); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .primary:disabled { opacity: .6; cursor: not-allowed; }
-.link { display: block; width: 100%; margin-top: 14px; border: 0; background: none; cursor: pointer;
-        text-align: center; font: inherit; font-size: 13.5px; color: #3d5ba9; text-decoration: none; }
+.link { display: flex; align-items: center; justify-content: center; min-height: 44px;
+        width: 100%; margin-top: 8px; border: 0; background: none; cursor: pointer;
+        text-align: center; font: inherit; font-size: 14px; color: var(--info, #3d5ba9); text-decoration: none; }
 </style>

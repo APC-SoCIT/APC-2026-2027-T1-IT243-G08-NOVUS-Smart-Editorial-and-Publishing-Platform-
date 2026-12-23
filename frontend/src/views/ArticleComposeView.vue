@@ -1,4 +1,5 @@
 <script setup>
+import { longDate } from '../composables/useDates'
 import { ref, onMounted, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
@@ -23,6 +24,13 @@ const auth = useAuthStore()
 
 const articleId = ref(route.params.id || null)
 const title = ref('')
+
+/* The headline and standfirst wrap and grow, but stay one line of text:
+   a pasted line break becomes a space. */
+const oneLine = (t) => t.replace(/\s*\n\s*/g, ' ')
+const fit = (el) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` }
+const vGrow = { mounted: fit, updated: fit }
+
 const excerpt = ref('')
 const category = ref('')
 const briefText = ref('')
@@ -86,7 +94,16 @@ const savedLabel = computed(() => {
 })
 
 onMounted(async () => {
-  if (articleId.value) await loadArticle()
+  if (articleId.value) {
+    try { await loadArticle() } catch (e) {
+      // Without this the page opened as an empty draft someone could type into.
+      status.value = 'UNAVAILABLE'
+      editor.value?.setEditable(false)
+      error.value = e.response?.status === 404
+        ? 'This article could not be found, or it is assigned to someone else. Go back to Home to see yours.'
+        : 'This article could not be loaded. Check your connection and try again.'
+    }
+  }
   // A writer should never lose work to a closed tab. Autosave every 20s
   // while there is something unsaved.
   autosave = setInterval(() => {
@@ -226,7 +243,7 @@ async function submit() {
 function finishScan() {
   const passed = (scanResult.value?.overall_score ?? 0) >= 70
   scanning.value = false
-  if (passed) router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
+  if (passed) router.push(['EDITOR', 'ADMIN'].includes(auth.role) ? '/editor' : '/writer')
   else loadArticle()
 }
 
@@ -270,7 +287,7 @@ async function withdraw() {
   try {
     await api.post(`/editorial/articles/${articleId.value}/withdraw/`,
                    { reason: withdrawReason.value })
-    router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
+    router.push(['EDITOR', 'ADMIN'].includes(auth.role) ? '/editor' : '/writer')
   } catch (e) {
     error.value = e.response?.data?.detail || 'Could not withdraw.'
   } finally { withdrawing.value = false }
@@ -278,7 +295,7 @@ async function withdraw() {
 
 const cmd = (c) => editor.value?.chain().focus()[c]().run()
 const on = (n, a) => editor.value?.isActive(n, a)
-const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
+const back = () => router.push(['EDITOR', 'ADMIN'].includes(auth.role) ? '/editor' : '/writer')
 </script>
 
 <template>
@@ -288,7 +305,7 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
 
     <!-- ============ top bar ============ -->
     <header class="bar">
-      <button class="back" @click="back" aria-label="Back to dashboard">←</button>
+      <button class="back" @click="back" ><span aria-hidden="true">←</span> Back to Home</button>
 
       <span class="state" role="status">{{ savedLabel }}</span>
 
@@ -317,7 +334,7 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
         </ul>
       </div>
 
-      <div v-if="!canEdit" class="locked" role="status">
+      <div v-if="!canEdit && status !== 'UNAVAILABLE'" class="locked" role="status">
         This article is <b>{{ status.replace(/_/g, ' ').toLowerCase() }}</b>
         and cannot be edited right now.
       </div>
@@ -327,14 +344,14 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
 
     <!-- ============ the page ============ -->
     <div class="page">
-      <input v-model="title" class="headline" placeholder="Headline"
+      <textarea v-model="title" v-grow class="headline grow" rows="1" @keydown.enter.prevent placeholder="Headline"
              aria-label="Headline" :disabled="!canEdit"
-             @input="dirty = true" />
+             @input="title = oneLine(title); dirty = true" />
 
-      <input v-model="excerpt" class="stand" maxlength="300"
+      <textarea v-model="excerpt" v-grow class="stand grow" rows="1" @keydown.enter.prevent maxlength="300"
              placeholder="Standfirst — one sentence beneath the headline"
              aria-label="Standfirst" :disabled="!canEdit"
-             @input="dirty = true" />
+             @input="excerpt = oneLine(excerpt); dirty = true" />
 
       <div v-if="heroPreview" class="hero">
         <img :src="heroPreview" :alt="heroCaption || 'Hero image'" />
@@ -377,7 +394,7 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
       <section v-if="briefText" class="brief">
         <h2>Your brief</h2>
         <p>{{ briefText }}</p>
-        <small v-if="deadline">Deadline {{ deadline }}</small>
+        <small v-if="deadline">Deadline {{ longDate(deadline) }}</small>
       </section>
 
       <EvaluationPanel v-if="evaluation" :evaluation="evaluation"
@@ -443,19 +460,19 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
 </template>
 
 <style scoped>
-.composer { min-height: 100vh; background: var(--nv-bg);
+.composer { min-height: var(--nv-screen, 100vh); background: var(--nv-bg);
             font-family: var(--font-ui); padding-bottom: var(--s-9); }
 
 /* ---- bar ---- */
 .bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center;
        gap: var(--s-4); padding: var(--s-3) var(--s-5);
-       background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
+       background: var(--nv-surface);
        border-bottom: 1px solid var(--nv-line); }
-.back { background: none; border: 0; font-size: 20px; color: var(--nv-text-muted);
+.back { background: none; border: 0; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--nv-text-muted);
         cursor: pointer; padding: 0 var(--s-2); }
 .back:hover { color: var(--nv-text); }
-.state { font-size: 13px; color: var(--nv-text-faint); min-width: 118px; }
-.stats { font-size: 13px; color: var(--nv-text-muted); margin-left: auto; }
+.state { font-size: 14px; color: var(--nv-text-faint); min-width: 118px; }
+.stats { font-size: 14px; color: var(--nv-text-muted); margin-left: auto; }
 .acts { display: flex; gap: var(--s-2); }
 
 /* ---- notices ---- */
@@ -468,7 +485,7 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
                 grid-template-columns: minmax(0, 1fr) 340px;
                 gap: var(--s-5); align-items: start; }
 .rail { position: sticky; top: 76px; display: flex; flex-direction: column;
-        gap: var(--s-4); max-height: calc(100vh - 96px); overflow-y: auto;
+        gap: var(--s-4); max-height: calc(var(--nv-screen) - 96px); overflow-y: auto;
         padding-right: 2px; }
 .err-list { margin: 8px 0 0; padding-left: 20px; }
 .err-list li + li { margin-top: 4px; }
@@ -481,10 +498,10 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
 .brief { border-left: 3px solid var(--nv-accent); background: var(--nv-accent-soft);
          padding: 14px 18px; border-radius: 0 var(--r-sm) var(--r-sm) 0;
          margin-bottom: var(--s-4); }
-.brief h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
-            color: var(--nv-accent); margin: 0 0 6px; }
+.brief h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+            color: var(--info); margin: 0 0 6px; }
 .brief p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--nv-text); }
-.brief small { display: block; margin-top: 8px; font-size: 13px;
+.brief small { display: block; margin-top: 8px; font-size: 14px;
                color: var(--nv-text-muted); }
 
 /* ---- the page: a quiet sheet, not a form ---- */
@@ -492,17 +509,19 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
         border: 1px solid var(--nv-line); border-radius: var(--r-md);
         padding: var(--s-8) var(--s-7); }
 
+/* Grows with the words, so a long headline is never cut off. */
+.grow { display: block; resize: none; overflow: hidden; }
 .headline { width: 100%; border: 0; padding: 0; margin-bottom: var(--s-3);
             font-family: var(--font-serif); font-size: 40px; font-weight: 600;
             line-height: 1.15; color: var(--nv-text); background: none; }
-.headline::placeholder { color: #c8ced6; }
+.headline::placeholder { color: var(--nv-text-faint); }
 .headline:focus { outline: none; }
 
 .stand { width: 100%; border: 0; padding: 0 0 var(--s-5); background: none;
          font-family: var(--font-serif); font-size: 20px; font-style: italic;
          color: var(--nv-text-muted); border-bottom: 1px solid var(--nv-line);
          margin-bottom: var(--s-5); }
-.stand::placeholder { color: #ccd2d9; }
+.stand::placeholder { color: var(--nv-text-faint); }
 .stand:focus { outline: none; }
 
 .hero { position: relative; margin-bottom: var(--s-5); }
@@ -546,13 +565,13 @@ const back = () => router.push(auth.role === 'EDITOR' ? '/editor' : '/writer')
       text-decoration: underline; font-family: inherit; }
 
 /* slide-over fields */
-label { display: block; font-size: 13px; color: var(--nv-text-muted);
+label { display: block; font-size: 14px; color: var(--nv-text-muted);
         letter-spacing: .04em; margin-bottom: 16px; }
 label input, label select, label textarea {
   width: 100%; margin-top: 6px; padding: 11px 13px; font-size: 15px;
   border: 1px solid var(--nv-line-strong); border-radius: var(--r-sm);
   font-family: inherit; }
-.hint { font-size: 13px; color: var(--nv-text-faint); margin: -8px 0 16px; }
+.hint { font-size: 14px; color: var(--nv-text-faint); margin: -8px 0 16px; }
 
 @media (max-width: 1080px) {
   .compose-grid { grid-template-columns: 1fr; }
@@ -564,5 +583,10 @@ label input, label select, label textarea {
           border-right: 0; }
   .headline { font-size: 28px; }
   .stats { display: none; }
+  .bar { flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-4); }
+  .state { margin-left: auto; min-width: 0; }
+  .acts { width: 100%; }
+  .acts > :last-child { flex: 1; }
+  .tools { flex-wrap: wrap; }
 }
 </style>

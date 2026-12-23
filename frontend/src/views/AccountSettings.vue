@@ -267,17 +267,17 @@ const err = (field) => {
 
 h2 { font-size: 15px; margin: 0 0 4px; color: var(--nv-text); }
 .page.boss h2 { color: var(--boss-text); }
-.hint { font-size: 13px; line-height: 1.6; color: var(--nv-text-faint);
+.hint { font-size: 14px; line-height: 1.6; color: var(--nv-text-faint);
         margin: 0 0 var(--s-4); }
 .page.boss .hint { color: var(--boss-text-muted); }
 .card.muted .hint { margin: 0; }
 
 .row { display: flex; gap: var(--s-3); }
 .row label { flex: 1; }
-label { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+label { display: block; font-size: 13px; letter-spacing: .04em; text-transform: uppercase;
         color: var(--nv-text-muted); margin-bottom: var(--s-3); }
 .check { text-transform: none; }
-.page.boss label { color: var(--boss-text-muted); text-transform: none; letter-spacing: .01em; font-size: 13px; }
+.page.boss label { color: var(--boss-text-muted); text-transform: none; letter-spacing: .01em; font-size: 14px; }
 input { width: 100%; margin-top: 6px; padding: 11px 13px; font-size: 15px;
         font-family: inherit; border: 1px solid var(--nv-line-strong);
         border-radius: var(--r-sm); background: var(--nv-surface);
@@ -295,9 +295,9 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .check input { width: 17px; height: 17px; margin: 0; flex-shrink: 0; }
 .page.boss .check { color: var(--boss-text); }
 .page.boss .check input { accent-color: var(--boss-gold); }
-.note { font-size: 13px; margin: var(--s-3) 0 0; color: var(--ok); }
+.note { font-size: 14px; margin: var(--s-3) 0 0; color: var(--ok); }
 
-.fielderr { font-size: 13px; color: var(--bad); margin: -8px 0 var(--s-3); }
+.fielderr { font-size: 14px; color: var(--bad); margin: -8px 0 var(--s-3); }
 .ok { background: var(--ok-bg); border: 1px solid var(--ok-line); color: var(--ok);
       padding: 11px 14px; border-radius: var(--r-sm); font-size: 14px;
       margin: 0 0 var(--s-4); }
@@ -308,7 +308,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .actions { display: flex; gap: var(--s-3); justify-content: flex-end;
            margin-top: var(--s-5); }
 .pw-link { margin: 6px 0 0; font-size: 14px; }
-.pw-link a { color: #3d5ba9; font-weight: 600; }
+.pw-link a { color: var(--info); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---- the magazine's version of this page ---- */
 .page.boss .card { border-radius: 0; padding: var(--s-6); }
