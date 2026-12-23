@@ -46,11 +46,11 @@ const change = computed(() => {
 .stat { flex: 1; min-width: 140px; background: var(--nv-surface); border: 1px solid var(--nv-line);
         border-radius: 9px; padding: 12px 14px 14px; text-align: center;
         display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.scope { font-size: 10px; color: var(--nv-text-faint); background: var(--nv-bg);
+.scope { font-size: 13px; color: var(--nv-text-faint); background: var(--nv-bg);
          border-radius: 10px; padding: 1px 8px; margin-bottom: 4px; }
 b { font-size: 26px; line-height: 1.2; }
-.label { font-size: 10px; color: var(--nv-text-faint); letter-spacing: .5px; text-transform: uppercase; }
-.change { font-size: 11px; margin-top: 4px; font-weight: 600; }
+.label { font-size: 13px; color: var(--nv-text-faint); letter-spacing: .5px; text-transform: uppercase; }
+.change { font-size: 13px; margin-top: 4px; font-weight: 600; }
 .change.good { color: var(--ok); }
 .change.bad { color: var(--bad); }
 .change.flat { color: var(--nv-text-faint); font-weight: 400; }

@@ -133,16 +133,16 @@ const canConfirm = computed(() =>
 h3 { margin: 0 0 9px; font-size: 17px; }
 .msg { margin: 0; font-size: 14px; line-height: 1.6; color: var(--nv-text-muted); }
 .points { margin: 14px 0 0; padding-left: 20px; }
-.points li { font-size: 13px; line-height: 1.65; color: var(--nv-text-muted); }
+.points li { font-size: 14px; line-height: 1.65; color: var(--nv-text-muted); }
 .typed { margin-top: 18px; }
 .choices { border: 0; margin: 18px 0 0; padding: 0; }
-.choices legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.choices legend { font-size: 14px; font-weight: 600; margin-bottom: 8px; padding: 0; }
 .choices label { display: flex; align-items: center; gap: 9px; padding: 9px 11px;
                  border: 1px solid var(--nv-line-strong); border-radius: 7px; margin-bottom: 6px;
-                 font-size: 13px; cursor: pointer; color: var(--nv-text); }
+                 font-size: 14px; cursor: pointer; color: var(--nv-text); }
 .choices label.on { border-color: var(--nv-navy-2); background: var(--nv-bg); }
 .choices input { margin: 0; accent-color: var(--nv-navy-2); }
-.typed label { display: block; font-size: 12px; color: var(--nv-text-muted); margin-bottom: 6px; }
+.typed label { display: block; font-size: 13px; color: var(--nv-text-muted); margin-bottom: 6px; }
 .typed input { width: 100%; padding: 10px; border: 1px solid var(--nv-line-strong); border-radius: 6px;
                font-size: 14px; font-family: inherit; }
 .actions { display: flex; gap: 10px; margin-top: 24px; }

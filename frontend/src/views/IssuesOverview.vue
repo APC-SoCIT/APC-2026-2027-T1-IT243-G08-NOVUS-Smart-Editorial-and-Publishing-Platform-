@@ -167,7 +167,7 @@ const daysAway = (d) => {
 </template>
 
 <style scoped>
-.sect { font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+.sect { font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
         color: var(--nv-text-muted); font-weight: 600;
         margin: 0 0 var(--s-3); }
 .sect:not(:first-of-type) { margin-top: var(--s-7); }
@@ -175,19 +175,19 @@ const daysAway = (d) => {
 .issue { background: var(--nv-surface); border: 1px solid var(--nv-line);
          border-radius: var(--r-md); padding: var(--s-5);
          margin-bottom: var(--s-3); }
-.issue.done { opacity: .75; }
+.issue.done { background: var(--nv-bg); }
 
 .head { display: flex; justify-content: space-between; align-items: center;
         gap: var(--s-4); width: 100%; background: none; border: 0; padding: 0;
         cursor: pointer; font-family: inherit; text-align: left; }
 .head.static { cursor: default; }
 .ident { min-width: 0; }
-.num { display: block; font-size: 13px; color: var(--nv-text-muted); }
+.num { display: block; font-size: 14px; color: var(--nv-text-muted); }
 .title { font-size: 17px; font-weight: 600; color: var(--nv-text); }
 
 .state { display: flex; align-items: center; gap: var(--s-3); flex-shrink: 0; }
-.target { font-size: 13px; color: var(--nv-text-muted); white-space: nowrap; }
-.chev { font-size: 10px; color: var(--nv-text-faint); }
+.target { font-size: 14px; color: var(--nv-text-muted); white-space: nowrap; }
+.chev { font-size: 13px; color: var(--nv-text-faint); }
 
 .bar { margin-top: var(--s-4); }
 .track { height: 8px; background: var(--nv-line); border-radius: 4px;
@@ -211,18 +211,19 @@ const daysAway = (d) => {
            cursor: pointer; counter-increment: art; }
 .arts li:last-child { border-bottom: 0; }
 .arts li::before { content: counter(art, decimal-leading-zero);
-                   font-size: 12px; color: var(--nv-text-faint);
+                   font-size: 13px; color: var(--nv-text-faint);
                    font-variant-numeric: tabular-nums; width: 22px; }
 .arts li:hover .at { color: var(--nv-accent); }
 .at { flex: 1; font-size: 14px; font-weight: 600; color: var(--nv-text);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.aw { font-size: 13px; color: var(--nv-text-muted); white-space: nowrap; }
+.aw { font-size: 14px; color: var(--nv-text-muted); white-space: nowrap; }
 
 .blockers { margin: var(--s-4) 0 0; padding-left: var(--s-5); }
-.blockers li { font-size: 13px; line-height: 1.6; color: var(--warn); }
+.blockers li { font-size: 14px; line-height: 1.6; color: var(--warn); }
 
 @media (max-width: 700px) {
-  .head { flex-wrap: wrap; }
+  .head, .state { flex-wrap: wrap; }
+  .state { flex-shrink: 1; }
   .aw { display: none; }
 }
 </style>

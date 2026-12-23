@@ -143,7 +143,7 @@ async function submit() {
       <label class="grow">WRITER
         <UiCombobox v-model="form.writer" :options="writerOptions"
                     empty-label="No writer yet — add to the backlog"
-                    placeholder="Type a name, or leave for the backlog" />
+                    placeholder="Name, or leave blank" />
       </label>
       <label>DEADLINE
         <input v-model="form.deadline" type="date" />
@@ -177,22 +177,23 @@ async function submit() {
 .head { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
 .head h3 { margin: 0; font-size: 15px; }
 .new { border: 1px solid var(--nv-line-strong); background: var(--nv-surface); border-radius: 6px;
-       padding: 7px 14px; font-size: 13px; cursor: pointer; }
+       padding: 7px 14px; font-size: 14px; cursor: pointer; }
 .form { border: 1px solid var(--nv-line); border-radius: 8px; padding: 16px;
         background: var(--nv-bg); margin: 12px 0 6px; }
-label { display: block; font-size: 11px; color: var(--nv-text-muted); letter-spacing: .5px; margin-bottom: 12px; }
+label { display: block; font-size: 13px; color: var(--nv-text-muted); letter-spacing: .5px; margin-bottom: 12px; }
 .row { display: flex; gap: 12px; }
 .row label { flex: 1; margin-bottom: 12px; }
 .row label.grow { flex: 2; }
+@media (max-width: 780px) { .row { flex-direction: column; gap: 0; } }
 input, select, textarea { width: 100%; padding: 9px; border: 1px solid var(--nv-line-strong);
-                          border-radius: 6px; font-size: 13px; margin-top: 5px;
+                          border-radius: 6px; font-size: 14px; margin-top: 5px;
                           font-family: inherit; }
 textarea { resize: vertical; }
 .primary { width: 100%; padding: 11px; border: 0; background: var(--nv-navy-2); color: #fff;
            border-radius: 6px; font-weight: 600; cursor: pointer; }
 .primary:disabled { opacity: .55; }
-.err { color: var(--bad); font-size: 13px; }
-.hint { font-size: 12px; color: var(--nv-text-muted); margin: -6px 0 12px; }
-.link { border: 0; background: none; padding: 0 0 0 6px; color: var(--nv-navy-2);
-        font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { font-size: 13px; color: var(--nv-text-muted); margin: -6px 0 12px; }
+.link { border: 0; background: none; padding: 0 0 0 6px; color: var(--info);
+        font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; }
 </style>

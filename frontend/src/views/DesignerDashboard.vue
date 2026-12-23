@@ -353,7 +353,7 @@ const grouped = computed(() => {
                transition: background var(--dur-fast) var(--ease-out); }
 .tabs button:hover { background: var(--nv-bg); color: var(--nv-text); }
 .tabs button.on { background: var(--nv-navy-2); color: #fff; font-weight: 600; }
-.count { font-size: 13px; font-weight: 700; padding: 1px 8px;
+.count { font-size: 14px; font-weight: 700; padding: 1px 8px;
          border-radius: var(--r-full); background: var(--nv-line); color: var(--nv-text-muted); }
 .tabs button.on .count { background: rgba(255,255,255,.22); color: #fff; }
 
@@ -361,7 +361,7 @@ const grouped = computed(() => {
 .igroup h3 { display: flex; align-items: baseline; gap: 10px;
              font-size: 15px; margin: 0 0 var(--s-3);
              color: var(--nv-text); }
-.igroup h3 span { font-size: 13px; font-weight: 400;
+.igroup h3 span { font-size: 14px; font-weight: 400;
                   color: var(--nv-text-faint); }
 .rows { list-style: none; margin: 0; padding: 0;
         display: flex; flex-direction: column; gap: 8px; }
@@ -384,11 +384,12 @@ const grouped = computed(() => {
 
 .photos { font-size: 14px; color: var(--nv-text-muted); white-space: nowrap; }
 .go { color: var(--nv-text-faint); font-size: 18px; }
-.open { font-size: 14px; color: var(--nv-accent); }
+.open { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px;
+        font-size: 14px; font-weight: 600; color: var(--info); }
 
 .glance { background: var(--nv-surface); border: 1px solid var(--nv-line);
           border-radius: var(--r-md); padding: var(--s-5); }
-.glance h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+.glance h2 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
              color: var(--nv-text-faint); margin: 0 0 var(--s-4); font-weight: 600; }
 dl { margin: 0; }
 dl > div { display: flex; justify-content: space-between; align-items: baseline;
@@ -399,7 +400,7 @@ dd { margin: 0; font-size: 20px; font-weight: 700; color: var(--nv-text);
      font-variant-numeric: tabular-nums; }
 dl > div.warn dd { color: var(--warn); }
 
-label { display: block; font-size: 13px; color: var(--nv-text-muted);
+label { display: block; font-size: 14px; color: var(--nv-text-muted);
         letter-spacing: .04em; margin-bottom: 16px; }
 label input, label select, label textarea {
   width: 100%; margin-top: 6px; padding: 11px 13px; font-size: 15px;
@@ -414,7 +415,7 @@ textarea { resize: vertical; }
        border-radius: 3px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--nv-accent);
          transition: width .2s linear; }
-.prog span { font-size: 13px; color: var(--nv-text-muted);
+.prog span { font-size: 14px; color: var(--nv-text-muted);
              font-variant-numeric: tabular-nums; min-width: 38px; }
 .cprev { margin: -8px 0 16px; }
 .cprev img { width: 120px; aspect-ratio: 3/4; object-fit: cover;

@@ -242,7 +242,7 @@ const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { month: 'short'
                 padding: 7px 14px; font-size: 14px; cursor: pointer; }
 .views button.on { background: var(--nv-navy-2); border-color: var(--nv-navy-2);
                    color: #fff; font-weight: 600; }
-.views .n { margin-left: 6px; font-size: 12px; font-weight: 700; padding: 1px 7px;
+.views .n { margin-left: 6px; font-size: 13px; font-weight: 700; padding: 1px 7px;
             border-radius: var(--r-full); background: var(--nv-line); color: var(--nv-text-muted); }
 .views button.on .n { background: rgba(255,255,255,.22); color: #fff; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center;
@@ -262,7 +262,7 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 thead th { position: sticky; top: 0; background: var(--nv-bg); text-align: left;
            border-bottom: 1px solid var(--nv-line); padding: 0; white-space: nowrap; }
 .sort { width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
-        padding: 11px 14px; font-size: 12px; font-weight: 700; letter-spacing: .04em;
+        padding: 11px 14px; font-size: 13px; font-weight: 700; letter-spacing: .04em;
         text-transform: uppercase; color: var(--nv-text-muted); font-family: inherit; }
 .sort:hover { color: var(--nv-text); }
 tbody tr { cursor: pointer; border-bottom: 1px solid var(--nv-line); }

@@ -173,11 +173,11 @@ select { padding: 10px 12px; font-size: 14px; font-family: inherit;
 
 .month { margin-bottom: var(--s-6); }
 .month h2 { display: flex; align-items: baseline; gap: 10px;
-            font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+            font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
             color: var(--nv-text-muted); font-weight: 600;
             border-bottom: 1px solid var(--nv-line);
             padding-bottom: var(--s-2); margin: 0 0 var(--s-3); }
-.month h2 span { font-size: 12px; font-weight: 400; color: var(--nv-text-faint);
+.month h2 span { font-size: 13px; font-weight: 400; color: var(--nv-text-faint);
                  letter-spacing: 0; text-transform: none; }
 
 .rows { list-style: none; margin: 0; padding: 0;
@@ -190,18 +190,18 @@ select { padding: 10px 12px; font-size: 14px; font-family: inherit;
                    box-shadow var(--dur-fast) var(--ease-out); }
 .row:hover { border-color: var(--nv-line-strong); box-shadow: var(--shadow-sm); }
 
-.date { width: 58px; flex-shrink: 0; font-size: 13px; color: var(--nv-text-faint);
+.date { width: 58px; flex-shrink: 0; font-size: 14px; color: var(--nv-text-faint);
         font-variant-numeric: tabular-nums; }
 .meta { flex: 1; min-width: 0; }
 .t { display: block; font-size: 15px; font-weight: 600; color: var(--nv-text);
      line-height: 1.35; margin-bottom: 2px;
      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sub { font-size: 13px; color: var(--nv-text-muted); }
+.sub { font-size: 14px; color: var(--nv-text-muted); }
 
-.issue { font-size: 12px; padding: 4px 10px; border-radius: var(--r-full);
+.issue { font-size: 13px; padding: 4px 10px; border-radius: var(--r-full);
          background: var(--info-bg); color: var(--info); white-space: nowrap; }
 .issue.standalone { background: var(--nv-bg); color: var(--nv-text-faint); }
-.prem { font-size: 12px; padding: 4px 10px; border-radius: var(--r-full);
+.prem { font-size: 13px; padding: 4px 10px; border-radius: var(--r-full);
         background: var(--warn-bg); color: var(--warn); white-space: nowrap; }
 
 @media (max-width: 700px) {

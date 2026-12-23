@@ -66,7 +66,7 @@ onUnmounted(() => {
             <p v-if="subtitle">{{ subtitle }}</p>
           </div>
           <button class="x" aria-label="Close panel" @click="emit('close')">
-            <span aria-hidden="true">×</span>
+            <span aria-hidden="true">×</span> Close
           </button>
         </header>
         <div class="body"><slot /></div>
@@ -88,9 +88,11 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 h2 { font-size: 18px; margin: 0; color: var(--nv-text); }
 header p { font-size: 14px; color: var(--nv-text-muted); margin: 4px 0 0;
            line-height: 1.5; }
-.x { background: none; border: 0; font-size: 26px; line-height: 1;
-     color: var(--nv-text-muted); cursor: pointer; padding: 0 6px;
+.x { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+     background: none; border: 0; font-size: 15px; font-weight: 600; line-height: 1;
+     color: var(--nv-text-muted); cursor: pointer; padding: 0 10px;
      border-radius: var(--r-sm); }
+.x span { font-size: 24px; font-weight: 400; }
 .x:hover { color: var(--nv-text); background: var(--nv-bg); }
 
 .body { flex: 1; overflow-y: auto; padding: var(--s-5); }

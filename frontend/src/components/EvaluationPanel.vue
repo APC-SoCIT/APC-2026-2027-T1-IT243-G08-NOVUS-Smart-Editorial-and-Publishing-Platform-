@@ -110,32 +110,33 @@ const accepted = computed(() => props.evaluation?.accepted_history
 .panel.overridden { border-left-color: var(--warn); }
 
 .top { display: grid; gap: var(--s-4) var(--s-6); align-items: center;
-       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+       grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 
 .verdict { display: flex; gap: var(--s-4); align-items: center; }
 .ring { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 50%;
         border: 4px solid var(--ok); display: flex; flex-direction: column;
         align-items: center; justify-content: center; line-height: 1; }
 .ring b { font-size: 24px; font-variant-numeric: tabular-nums; }
-.ring small { font-size: 10px; color: var(--nv-text-faint); margin-top: 3px; }
+.ring small { font-size: 13px; color: var(--nv-text-faint); margin-top: 3px; }
 .r-pass { border-color: var(--ok); } .r-pass b { color: var(--ok); }
 .r-fail { border-color: var(--bad); } .r-fail b { color: var(--bad); }
 .r-over { border-color: var(--warn); } .r-over b { color: var(--warn); }
+.headline { min-width: 0; }
 .headline h4 { margin: 0 0 4px; font-size: 16px; color: var(--nv-text); }
-.headline p { margin: 0; font-size: 13.5px; line-height: 1.55;
+.headline p { margin: 0; font-size: 14px; line-height: 1.55;
               color: var(--nv-text-muted); max-width: 46ch; }
 
 /* Capped width: two numbers do not need the whole screen to be read. */
 .bars { margin: 0; display: grid; gap: 10px; max-width: 380px;
         justify-self: end; width: 100%; }
 .bar { display: grid; grid-template-columns: 88px 1fr; align-items: center; gap: 10px; }
-.bar dt { font-size: 13px; color: var(--nv-text-muted); }
+.bar dt { font-size: 14px; color: var(--nv-text-muted); }
 .bar dd { margin: 0; display: flex; align-items: center; gap: 10px; }
 .track { flex: 1; height: 6px; border-radius: 3px; background: var(--nv-line);
          overflow: hidden; }
 .track i { display: block; height: 100%; background: var(--nv-accent);
            border-radius: 3px; }
-.bar b { font-size: 13px; min-width: 24px; text-align: right;
+.bar b { font-size: 14px; min-width: 24px; text-align: right;
          font-variant-numeric: tabular-nums; color: var(--nv-text); }
 
 .summary { margin: var(--s-4) 0 0; padding: 2px 0 2px var(--s-3);
@@ -144,30 +145,30 @@ const accepted = computed(() => props.evaluation?.accepted_history
 
 .sugs { margin-top: var(--s-5); padding-top: var(--s-4);
         border-top: 1px solid var(--nv-line); }
-.sugs h5 { margin: 0 0 var(--s-3); font-size: 11.5px; letter-spacing: .08em;
+.sugs h5 { margin: 0 0 var(--s-3); font-size: 13px; letter-spacing: .08em;
            text-transform: uppercase; color: var(--nv-text-muted); }
 .sugs h5 span { margin-left: 6px; padding: 1px 7px; border-radius: 999px;
                 background: var(--nv-bg); color: var(--nv-text-faint);
                 letter-spacing: 0; }
 .sugs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3);
-           grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+           grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .sug { padding: var(--s-3); border: 1px solid var(--nv-line);
        border-radius: var(--r-sm); background: var(--nv-bg); }
-.sug p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--nv-text); }
+.sug p { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--nv-text); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px;
+.tag { font-size: 13px; padding: 2px 8px; border-radius: 999px;
        background: var(--nv-accent-soft); color: var(--nv-text); }
 .pri { font-weight: 600; }
 .p-high { background: var(--bad-bg); color: var(--bad); }
 .p-medium { background: var(--warn-bg); color: var(--warn); }
 .p-low { background: var(--nv-bg); color: var(--nv-text-muted);
          border: 1px solid var(--nv-line); }
-.sec { font-size: 12px; color: var(--nv-text-faint); }
+.sec { font-size: 13px; color: var(--nv-text-faint); }
 
-.aifix { margin-top: var(--s-4); font-size: 13px; color: var(--nv-text-muted); }
+.aifix { margin-top: var(--s-4); font-size: 14px; color: var(--nv-text-muted); }
 .aifix summary { cursor: pointer; font-weight: 600; color: var(--nv-text); }
 .aifix ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 .aifix del { color: var(--bad); }
 .aifix ins { color: var(--ok); text-decoration: none; }
-.stub { margin: var(--s-4) 0 0; font-size: 13px; color: var(--nv-text-faint); }
+.stub { margin: var(--s-4) 0 0; font-size: 14px; color: var(--nv-text-faint); }
 </style>

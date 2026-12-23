@@ -90,13 +90,13 @@ async function submit() {
 <style scoped>
 .form { border: 1px solid var(--nv-line); border-radius: 8px; padding: 16px;
         background: var(--nv-bg); margin: 12px 0 6px; }
-.now { font-size: 13px; line-height: 1.6; color: var(--nv-text-muted); margin: 0 0 16px; }
+.now { font-size: 14px; line-height: 1.6; color: var(--nv-text-muted); margin: 0 0 16px; }
 .now b { color: var(--nv-text); font-size: 14px; }
-label { display: block; font-size: 11px; color: var(--nv-text-muted); letter-spacing: .5px; margin-bottom: 12px; }
+label { display: block; font-size: 13px; color: var(--nv-text-muted); letter-spacing: .5px; margin-bottom: 12px; }
 input, select { width: 100%; padding: 9px; border: 1px solid var(--nv-line-strong);
-                border-radius: 6px; font-size: 13px; margin-top: 5px; font-family: inherit; }
+                border-radius: 6px; font-size: 14px; margin-top: 5px; font-family: inherit; }
 .primary { width: 100%; padding: 11px; border: 0; background: var(--nv-navy-2); color: #fff;
            border-radius: 6px; font-weight: 600; cursor: pointer; }
 .primary:disabled { opacity: .55; }
-.err { color: var(--bad); font-size: 13px; }
+.err { color: var(--bad); font-size: 14px; }
 </style>

@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import { longDate } from '../composables/useDates'
 import StaffLayout from '../components/StaffLayout.vue'
 import SlideOver from '../components/SlideOver.vue'
 import ArticlePreview from '../components/ArticlePreview.vue'
@@ -212,7 +213,7 @@ const pct = (i) => i.total_articles
               {{ i.replica_available ? '✓' : '○' }} Digital edition
             </span>
             <span v-if="i.target_release_date" class="date">
-              Target {{ i.target_release_date }}
+              Target {{ longDate(i.target_release_date) }}
             </span>
           </div>
         </li>
@@ -373,7 +374,7 @@ const pct = (i) => i.total_articles
                transition: background var(--dur-fast) var(--ease-out); }
 .tabs button:hover { background: var(--nv-bg); color: var(--nv-text); }
 .tabs button.on { background: var(--nv-navy-2); color: #fff; font-weight: 600; }
-.count { font-size: 13px; font-weight: 700; padding: 1px 8px;
+.count { font-size: 14px; font-weight: 700; padding: 1px 8px;
          border-radius: var(--r-full); background: var(--nv-line); color: var(--nv-text-muted); }
 .tabs button.on .count { background: rgba(255,255,255,.22); color: #fff; }
 
@@ -387,7 +388,7 @@ const pct = (i) => i.total_articles
 .issue:hover { border-color: var(--nv-line-strong); box-shadow: var(--shadow-sm); }
 .itop { display: flex; justify-content: space-between; align-items: flex-start;
         gap: var(--s-4); }
-.num { display: block; font-size: 13px; color: var(--nv-text-muted); }
+.num { display: block; font-size: 14px; color: var(--nv-text-muted); }
 .t { font-size: 17px; font-weight: 600; color: var(--nv-text); }
 
 .bar { margin-top: 14px; }
@@ -419,7 +420,7 @@ const pct = (i) => i.total_articles
 
 .glance { background: var(--nv-surface); border: 1px solid var(--nv-line);
           border-radius: var(--r-md); padding: var(--s-5); }
-.glance h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+.glance h2 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
              color: var(--nv-text-faint); margin: 0 0 var(--s-4); font-weight: 600; }
 dl { margin: 0; }
 dl > div { display: flex; justify-content: space-between; align-items: baseline;
@@ -436,10 +437,10 @@ dl > div.ok dd { color: var(--ok); }
 .ready li:hover .rt { color: var(--nv-accent); }
 .rt { display: block; font-size: 14px; color: var(--nv-text); overflow: hidden;
       text-overflow: ellipsis; white-space: nowrap; }
-.rs { font-size: 13px; color: var(--nv-text-muted); }
+.rs { font-size: 14px; color: var(--nv-text-muted); }
 
 /* slide-over form */
-label { display: block; font-size: 13px; color: var(--nv-text-muted);
+label { display: block; font-size: 14px; color: var(--nv-text-muted);
         letter-spacing: .04em; margin-bottom: 16px; }
 label input { width: 100%; margin-top: 6px; padding: 11px 13px; font-size: 15px;
               border: 1px solid var(--nv-line-strong); border-radius: var(--r-sm);

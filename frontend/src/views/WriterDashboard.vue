@@ -218,7 +218,7 @@ const EMPTY = {
                transition: background var(--dur-fast) var(--ease-out); }
 .tabs button:hover { background: var(--nv-bg); color: var(--nv-text); }
 .tabs button.on { background: var(--nv-navy-2); color: #fff; font-weight: 600; }
-.count { font-size: 13px; font-weight: 700; padding: 1px 8px;
+.count { font-size: 14px; font-weight: 700; padding: 1px 8px;
          border-radius: var(--r-full); background: var(--nv-line); color: var(--nv-text-muted); }
 .tabs button.on .count { background: rgba(255,255,255,.22); color: #fff; }
 .search { width: 240px; padding: 10px 14px; font-size: 15px;
@@ -252,7 +252,7 @@ const EMPTY = {
 
 .glance { background: var(--nv-surface); border: 1px solid var(--nv-line);
           border-radius: var(--r-md); padding: var(--s-5); }
-.glance h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+.glance h2 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
              color: var(--nv-text-faint); margin: 0 0 var(--s-4); font-weight: 600; }
 dl { margin: 0; }
 dl > div { display: flex; justify-content: space-between; align-items: baseline;
@@ -272,7 +272,7 @@ dl > div.bad dd { color: var(--bad); }
 .due li:hover .dt { color: var(--nv-accent); }
 .dt { font-size: 14px; color: var(--nv-text); overflow: hidden;
       text-overflow: ellipsis; white-space: nowrap; }
-.dd { font-size: 13px; color: var(--nv-text-muted); white-space: nowrap; }
+.dd { font-size: 14px; color: var(--nv-text-muted); white-space: nowrap; }
 .dd.late { color: var(--bad); font-weight: 600; }
 
 @media (max-width: 780px) {
