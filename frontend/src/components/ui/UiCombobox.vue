@@ -159,12 +159,12 @@ const optId = (i) => `${uid}-opt-${i}`
 .cb { position: relative; margin-top: 5px; letter-spacing: normal; }
 .field { position: relative; }
 input { width: 100%; padding: 9px 30px 9px 9px; border: 1px solid var(--nv-line-strong);
-        border-radius: 6px; font-size: 13px; font-family: inherit;
+        border-radius: 6px; font-size: 14px; font-family: inherit;
         background: var(--nv-surface); color: var(--nv-text); margin: 0; }
 input:focus { outline: 2px solid var(--nv-accent); outline-offset: 1px; }
 input:disabled { opacity: .6; }
 .chev { position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-        color: var(--nv-text-muted); pointer-events: none; font-size: 12px; }
+        color: var(--nv-text-muted); pointer-events: none; font-size: 13px; }
 .list { position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 4px);
         min-width: 220px;
         max-height: 240px; overflow-y: auto; margin: 0; padding: 4px;
@@ -172,14 +172,14 @@ input:disabled { opacity: .6; }
         border: 1px solid var(--nv-line-strong); border-radius: 6px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
 li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
-     padding: 8px 10px; border-radius: 4px; font-size: 13px; color: var(--nv-text);
+     padding: 8px 10px; border-radius: 4px; font-size: 14px; color: var(--nv-text);
      cursor: pointer; }
 li.on { background: var(--nv-accent-soft); }
 li[aria-selected="true"] { font-weight: 600; }
 li.empty { color: var(--nv-text-muted); font-style: italic; }
 li.create { color: var(--nv-accent); font-weight: 600;
             border-top: 1px solid var(--nv-line); margin-top: 2px; }
-li small { color: var(--nv-text-faint); font-size: 12px; white-space: nowrap; }
+li small { color: var(--nv-text-faint); font-size: 13px; white-space: nowrap; }
 li.none { color: var(--nv-text-muted); cursor: default; }
-.err { color: var(--bad); font-size: 12px; margin: 6px 0 0; }
+.err { color: var(--bad); font-size: 13px; margin: 6px 0 0; }
 </style>

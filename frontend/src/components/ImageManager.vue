@@ -142,9 +142,9 @@ async function removeInline(img) {
 <style scoped>
 .imgs { border: 1px solid var(--nv-line); border-radius: var(--r-md);
         padding: var(--s-5); margin-top: var(--s-5); background: var(--nv-surface); }
-h5 { margin: 0 0 4px; font-size: 13px; letter-spacing: .05em;
+h5 { margin: 0 0 4px; font-size: 14px; letter-spacing: .05em;
      text-transform: uppercase; color: var(--nv-text-muted); font-weight: 600; }
-.hint { margin: 0 0 var(--s-4); font-size: 13px; line-height: 1.55;
+.hint { margin: 0 0 var(--s-4); font-size: 14px; line-height: 1.55;
         color: var(--nv-text-faint); }
 .err { color: var(--bad); font-size: 14px; margin: 0 0 var(--s-3); }
 
@@ -152,7 +152,7 @@ h5 { margin: 0 0 4px; font-size: 13px; letter-spacing: .05em;
 .preview img { width: 100%; max-height: 240px; object-fit: cover; }
 .overlay { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
 .mini { background: rgba(0,0,0,.72); color: #fff; border: 0; border-radius: var(--r-sm);
-        padding: 7px 13px; font-size: 13px; font-family: inherit; cursor: pointer; }
+        padding: 7px 13px; font-size: 14px; font-family: inherit; cursor: pointer; }
 .mini:hover { background: rgba(0,0,0,.88); }
 .mini.danger:hover { background: var(--bad); }
 
@@ -163,9 +163,9 @@ h5 { margin: 0 0 4px; font-size: 13px; letter-spacing: .05em;
 .drop:hover { border-color: var(--nv-accent); }
 .plus { font-size: 22px; color: var(--nv-text-faint); }
 .dt { font-size: 15px; font-weight: 600; color: var(--nv-text); }
-.ds { font-size: 13px; color: var(--nv-text-faint); }
+.ds { font-size: 14px; color: var(--nv-text-faint); }
 
-.cap { display: block; margin-top: var(--s-3); font-size: 12px;
+.cap { display: block; margin-top: var(--s-3); font-size: 13px;
        letter-spacing: .04em; color: var(--nv-text-muted); }
 .caprow { display: flex; gap: 8px; margin-top: 5px; }
 .caprow input { flex: 1; padding: 9px 12px; font-size: 14px;
@@ -175,10 +175,10 @@ h5 { margin: 0 0 4px; font-size: 13px; letter-spacing: .05em;
 .inline { margin-top: var(--s-5); padding-top: var(--s-4);
           border-top: 1px solid var(--nv-line); }
 .ihead { display: flex; justify-content: space-between; align-items: center;
-         margin-bottom: var(--s-3); font-size: 13px; color: var(--nv-text-muted); }
-.mini.add { background: var(--nv-bg); color: var(--nv-accent);
+         margin-bottom: var(--s-3); font-size: 14px; color: var(--nv-text-muted); }
+.mini.add { background: var(--nv-bg); color: var(--info);
             border: 1px solid var(--nv-line-strong); }
-.none { font-size: 13px; color: var(--nv-text-faint); margin: 0; }
+.none { font-size: 14px; color: var(--nv-text-faint); margin: 0; }
 
 .strip { list-style: none; margin: 0; padding: 0; display: flex;
          gap: var(--s-3); flex-wrap: wrap; }
@@ -192,7 +192,7 @@ h5 { margin: 0 0 4px; font-size: 13px; letter-spacing: .05em;
 .confirm { position: absolute; inset: 0; display: flex; flex-direction: column;
            gap: 3px; align-items: center; justify-content: center;
            background: rgba(255,255,255,.96); border-radius: var(--r-sm); }
-.confirm button { border: 0; background: none; font-size: 12px; cursor: pointer;
+.confirm button { border: 0; background: none; font-size: 13px; cursor: pointer;
                   padding: 2px 6px; font-family: inherit; }
 .confirm button:first-child { color: var(--bad); font-weight: 700; }
 .confirm button:last-child { color: var(--nv-text-muted); }

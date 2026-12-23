@@ -113,13 +113,13 @@ async function drop() {
 <style scoped>
 .form { border: 1px solid var(--nv-line); border-radius: 8px; padding: 16px;
         background: var(--nv-bg); margin: 12px 0 6px; }
-.now { font-size: 13px; line-height: 1.6; color: var(--nv-text-muted); margin: 0 0 10px; }
+.now { font-size: 14px; line-height: 1.6; color: var(--nv-text-muted); margin: 0 0 10px; }
 .now b { color: var(--nv-text); font-size: 14px; }
-.brief { font-size: 13px; line-height: 1.6; color: var(--nv-text); margin: 0 0 16px;
+.brief { font-size: 14px; line-height: 1.6; color: var(--nv-text); margin: 0 0 16px;
          padding-left: 10px; border-left: 2px solid var(--nv-line-strong); }
-label { display: block; font-size: 11px; color: var(--nv-text-muted); letter-spacing: .5px; margin-bottom: 12px; }
+label { display: block; font-size: 13px; color: var(--nv-text-muted); letter-spacing: .5px; margin-bottom: 12px; }
 input, textarea { width: 100%; padding: 9px; border: 1px solid var(--nv-line-strong);
-                  border-radius: 6px; font-size: 13px; margin-top: 5px; font-family: inherit; }
+                  border-radius: 6px; font-size: 14px; margin-top: 5px; font-family: inherit; }
 textarea { resize: vertical; }
 .primary, .danger { width: 100%; padding: 11px; border: 0; color: #fff;
                     border-radius: 6px; font-weight: 600; cursor: pointer; }
@@ -127,6 +127,6 @@ textarea { resize: vertical; }
 .danger { background: var(--bad); }
 .primary:disabled, .danger:disabled { opacity: .55; }
 .link { display: block; margin: 12px auto 0; background: none; border: 0; cursor: pointer;
-        font-size: 13px; color: var(--nv-text-muted); text-decoration: underline; }
-.err { color: var(--bad); font-size: 13px; }
+        font-size: 14px; color: var(--nv-text-muted); text-decoration: underline; }
+.err { color: var(--bad); font-size: 14px; }
 </style>

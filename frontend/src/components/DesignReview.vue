@@ -136,27 +136,28 @@ h3 { margin: 28px 0 10px; font-size: 15px; }
 .top { display: flex; justify-content: space-between; align-items: center; }
 .meta { display: flex; flex-direction: column; gap: 3px; }
 .t { font-weight: 600; font-size: 14px; }
-em { font-size: 12px; color: var(--nv-text-faint); font-style: normal; }
-.file { font-size: 13px; color: var(--nv-accent); }
-.dnotes { font-size: 13px; color: var(--nv-text-muted); margin: 12px 0 0; line-height: 1.55;
+em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
+.file { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0;
+        font-size: 14px; font-weight: 600; color: var(--info); }
+.dnotes { font-size: 14px; color: var(--nv-text-muted); margin: 12px 0 0; line-height: 1.55;
           border-left: 3px solid #eee; padding-left: 10px; }
 .composer { margin-top: 12px; }
 textarea { width: 100%; padding: 9px; border: 1px solid var(--nv-line-strong); border-radius: 6px;
-           font-family: inherit; font-size: 13px; resize: vertical; }
+           font-family: inherit; font-size: 14px; resize: vertical; }
 .acts { display: flex; gap: 8px; margin-top: 12px; }
 .ghost { flex: 1; padding: 10px; border: 1px solid var(--nv-line-strong); background: var(--nv-surface);
-         border-radius: 6px; cursor: pointer; font-size: 13px; }
+         border-radius: 6px; cursor: pointer; font-size: 14px; }
 .primary { flex: 1; padding: 10px; border: 0; background: var(--nv-navy-2); color: #fff;
-           border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+           border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
 .warn { flex: 1; padding: 10px; border: 0; background: #b5651d; color: #fff;
-        border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+        border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
 button:disabled { opacity: .55; }
 .settled { list-style: none; padding: 0; margin: 0; }
 .settled li { display: flex; justify-content: space-between; align-items: center;
               border: 1px solid #f0f0f0; border-radius: 8px; padding: 11px 14px; margin-bottom: 7px; }
-.badge { font-size: 11px; padding: 4px 10px; border-radius: 12px; }
+.badge { font-size: 13px; padding: 4px 10px; border-radius: 12px; }
 .badge.approved { background: var(--ok-bg); color: var(--ok); }
 .badge.revision_requested { background: var(--warn-bg); color: var(--warn); }
 .empty { color: var(--nv-text-faint); font-size: 14px; }
-.err { color: var(--bad); font-size: 13px; }
+.err { color: var(--bad); font-size: 14px; }
 </style>

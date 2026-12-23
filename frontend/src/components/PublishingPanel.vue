@@ -142,12 +142,12 @@ async function saveAccess(value) {
 .pub { border: 1px solid var(--nv-line); border-radius: var(--r-md);
        padding: var(--s-5); margin-top: var(--s-5);
        background: var(--nv-surface); }
-h5 { margin: 0 0 var(--s-4); font-size: 13px; letter-spacing: .05em;
+h5 { margin: 0 0 var(--s-4); font-size: 14px; letter-spacing: .05em;
      text-transform: uppercase; color: var(--nv-text-muted); font-weight: 600; }
 
 .field { margin-bottom: var(--s-5); }
 .field:last-of-type { margin-bottom: 0; }
-label { display: block; font-size: 12px; letter-spacing: .04em;
+label { display: block; font-size: 13px; letter-spacing: .04em;
         color: var(--nv-text-muted); margin-bottom: 6px; }
 .row { display: flex; gap: 8px; }
 select { flex: 1; padding: 10px 12px; font-size: 14px; font-family: inherit;
@@ -164,11 +164,11 @@ select { flex: 1; padding: 10px 12px; font-size: 14px; font-family: inherit;
 .choices button:hover:not(:disabled) { border-color: var(--nv-accent); }
 .choices button.on { border-color: var(--nv-navy-2); background: var(--nv-accent-soft); }
 .choices b { display: block; font-size: 14px; margin-bottom: 3px; }
-.choices span { font-size: 12px; color: var(--nv-text-muted); line-height: 1.45; }
+.choices span { font-size: 13px; color: var(--nv-text-muted); line-height: 1.45; }
 .choices button:disabled { opacity: .6; cursor: not-allowed; }
 
-.hint { margin: 8px 0 0; font-size: 12.5px; line-height: 1.55;
+.hint { margin: 8px 0 0; font-size: 13px; line-height: 1.55;
         color: var(--nv-text-faint); }
-.err { color: var(--bad); font-size: 13px; margin: var(--s-3) 0 0; }
-.ok { color: var(--ok); font-size: 13px; margin: var(--s-3) 0 0; }
+.err { color: var(--bad); font-size: 14px; margin: var(--s-3) 0 0; }
+.ok { color: var(--ok); font-size: 14px; margin: var(--s-3) 0 0; }
 </style>

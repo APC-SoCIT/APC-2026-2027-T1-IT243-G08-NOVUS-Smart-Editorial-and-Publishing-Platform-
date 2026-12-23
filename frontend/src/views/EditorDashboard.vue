@@ -325,7 +325,7 @@ const EMPTY = {
 /* ---- toolbar ---- */
 .toolbar { display: flex; align-items: center; gap: var(--s-4);
            margin-bottom: var(--s-5); flex-wrap: wrap; }
-.tabs { display: flex; gap: var(--s-1); flex: 1; }
+.tabs { display: flex; gap: var(--s-1); flex: 1 1 420px; }
 .tabs button { display: inline-flex; align-items: center; gap: 8px;
                background: none; border: 0; border-radius: var(--r-sm);
                padding: 10px 16px; font-size: 15px; font-weight: 500;
@@ -334,7 +334,7 @@ const EMPTY = {
                            color var(--dur-fast) var(--ease-out); }
 .tabs button:hover { background: var(--nv-bg); color: var(--nv-text); }
 .tabs button.on { background: var(--nv-navy-2); color: #fff; font-weight: 600; }
-.count { font-size: 13px; font-weight: 700; padding: 1px 8px;
+.count { font-size: 14px; font-weight: 700; padding: 1px 8px;
          border-radius: var(--r-full); background: var(--nv-line); color: var(--nv-text-muted); }
 .tabs button.on .count { background: rgba(255,255,255,.22); color: #fff; }
 
@@ -349,15 +349,15 @@ const EMPTY = {
             font-size: 14px; margin-bottom: var(--s-4); }
 .filtered button { margin-left: auto; background: none; border: 0;
                    color: inherit; text-decoration: underline;
-                   font-size: 13px; cursor: pointer; font-family: inherit; }
+                   font-size: 14px; cursor: pointer; font-family: inherit; }
 .row.late { border-color: var(--bad-line); background: var(--bad-bg); }
 .group { margin-bottom: var(--s-6); }
 .group h3 { display: flex; align-items: center; gap: 8px;
-            font-size: 13px; letter-spacing: .05em; text-transform: uppercase;
+            font-size: 14px; letter-spacing: .05em; text-transform: uppercase;
             color: var(--nv-text-muted); margin: 0 0 2px; font-weight: 600; }
-.group h3 span { font-size: 12px; padding: 1px 7px; border-radius: var(--r-full);
+.group h3 span { font-size: 13px; padding: 1px 7px; border-radius: var(--r-full);
                  background: var(--nv-line); color: var(--nv-text-muted); }
-.ghint { font-size: 13px; color: var(--nv-text-faint); margin: 0 0 var(--s-3); }
+.ghint { font-size: 14px; color: var(--nv-text-faint); margin: 0 0 var(--s-3); }
 .rows { list-style: none; margin: 0; padding: 0;
         display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; align-items: center; gap: var(--s-4);
@@ -371,7 +371,7 @@ const EMPTY = {
 .who { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
        background: var(--nv-navy-2); color: #fff;
        display: flex; align-items: center; justify-content: center;
-       font-size: 12px; font-weight: 700; }
+       font-size: 13px; font-weight: 700; }
 
 .meta { flex: 1; min-width: 0; }
 .t { display: block; font-size: 16px; font-weight: 600; color: var(--nv-text);
@@ -385,7 +385,7 @@ const EMPTY = {
          font-variant-numeric: tabular-nums; border: 1px solid; flex-shrink: 0; }
 .score.good { border-color: var(--ok-line);  color: var(--ok);  background: var(--ok-bg); }
 .score.bad  { border-color: var(--bad-line); color: var(--bad); background: var(--bad-bg); }
-.reassign { margin-left: auto; padding: 6px 12px; font-size: 12px; font-weight: 600;
+.reassign { margin-left: auto; padding: 6px 12px; font-size: 13px; font-weight: 600;
             border: 1px solid var(--nv-line-strong); border-radius: var(--r-sm);
             background: var(--nv-surface); color: var(--nv-text); cursor: pointer;
             font-family: inherit; flex-shrink: 0; }
@@ -394,7 +394,7 @@ const EMPTY = {
 /* ---- rail ---- */
 .glance { background: var(--nv-surface); border: 1px solid var(--nv-line);
           border-radius: var(--r-md); padding: var(--s-5); }
-.glance h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+.glance h2 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
              color: var(--nv-text-faint); margin: 0 0 var(--s-4); font-weight: 600; }
 dl { margin: 0; }
 dl > div { display: flex; justify-content: space-between; align-items: baseline;
@@ -408,6 +408,7 @@ dl > div.bad dd { color: var(--bad); }
 
 @media (max-width: 780px) {
   .toolbar { flex-direction: column; align-items: stretch; }
+  .tabs { flex: none; }
   .search { width: 100%; }
 }
 </style>

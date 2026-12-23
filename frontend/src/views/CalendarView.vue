@@ -181,11 +181,11 @@ function openEvent(e) {
 .bar { display: flex; align-items: center; gap: var(--s-4);
        margin-bottom: var(--s-4); flex-wrap: wrap; }
 .nav { display: flex; align-items: center; gap: var(--s-3); }
-.nav button { width: 34px; height: 34px; border: 1px solid var(--nv-line-strong);
+.nav button { width: 44px; height: 44px; border: 1px solid var(--nv-line-strong);
               background: var(--nv-surface); color: var(--nv-text);
               border-radius: var(--r-sm); font-size: 18px; cursor: pointer; }
 .nav button:hover { border-color: var(--nv-accent); color: var(--nv-accent); }
-.nav h2 { margin: 0; font-size: 19px; min-width: 190px; text-align: center;
+.nav h2 { margin: 0; font-size: 19px; flex: 1 1 auto; min-width: 0; text-align: center;
           color: var(--nv-text); }
 .today { border: 1px solid var(--nv-line-strong); background: var(--nv-surface);
          color: var(--nv-text); border-radius: var(--r-sm);
@@ -203,47 +203,46 @@ function openEvent(e) {
         border: 1px solid var(--nv-line); border-radius: var(--r-md);
         overflow: hidden; }
 .dow { background: var(--nv-bg); padding: 10px; text-align: center;
-       font-size: 12px; letter-spacing: .05em; text-transform: uppercase;
+       font-size: 13px; letter-spacing: .05em; text-transform: uppercase;
        color: var(--nv-text-faint); font-weight: 600; }
 
 .cell { background: var(--nv-surface); min-height: 112px; padding: 5px;
         display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cell.outside { background: var(--nv-bg); }
-.cell.outside .dnum { color: var(--nv-text-faint); opacity: .5; }
+.cell.outside .dnum { color: var(--nv-text-faint); }
 .cell.today { box-shadow: inset 0 0 0 2px var(--nv-accent); }
-.dnum { font-size: 11px; color: var(--nv-text-faint); font-weight: 500;
+.dnum { font-size: 13px; color: var(--nv-text-faint); font-weight: 500;
         font-variant-numeric: tabular-nums; padding: 1px 3px; }
 .cell.today { box-shadow: inset 0 0 0 2px var(--nv-accent); }
-.cell.today .dnum { color: #fff; background: var(--nv-accent);
+.cell.today .dnum { color: var(--nv-surface); background: var(--info);
                     font-weight: 700; border-radius: var(--r-full);
-                    width: 20px; height: 20px; display: flex;
+                    width: 24px; height: 24px; display: flex;
                     align-items: center; justify-content: center;
                     padding: 0; }
 
 .event { display: block; width: 100%; text-align: left; border: 0;
          border-left: 3px solid; border-radius: 3px; padding: 4px 6px;
-         font-size: 11px; line-height: 1.35; cursor: pointer;
+         font-size: 13px; line-height: 1.35; cursor: pointer;
          font-family: inherit; overflow: hidden; text-overflow: ellipsis;
-         white-space: nowrap; min-width: 0;
+         white-space: nowrap; min-width: 0; min-height: 28px;
          transition: filter var(--dur-fast) var(--ease-out); }
 .event:hover { filter: brightness(.96); }
 .event.deadline { background: var(--info-bg); border-color: var(--info);
                   color: var(--info); }
 .event.release { background: var(--nv-accent-soft); border-color: var(--nv-navy-2);
-                 color: var(--nv-navy-2); font-weight: 600; }
+                 color: var(--info); font-weight: 600; }
 .event.overdue { background: var(--bad-bg); border-color: var(--bad);
                  color: var(--bad); font-weight: 600; }
 .event.atrisk { background: var(--warn-bg); border-color: var(--warn);
                 color: var(--warn); }
 .event.done { background: transparent; border-color: var(--nv-line-strong);
-              color: var(--nv-text-faint); font-weight: 400; opacity: .7; }
-.event.done:hover { opacity: 1; }
+              color: var(--nv-text-faint); font-weight: 400; }
 
 .none { margin: var(--s-5) 0 0; font-size: 14px; line-height: 1.6;
         color: var(--nv-text-faint); }
 
 .key { display: flex; gap: var(--s-5); flex-wrap: wrap;
-       margin-top: var(--s-4); font-size: 13px; color: var(--nv-text-muted); }
+       margin-top: var(--s-4); font-size: 14px; color: var(--nv-text-muted); }
 .key span { display: flex; align-items: center; gap: 7px; }
 .k { width: 12px; height: 12px; border-radius: 2px; border-left: 3px solid; }
 .k.deadline { background: var(--info-bg); border-color: var(--info); }
@@ -252,12 +251,12 @@ function openEvent(e) {
 .k.atrisk { background: var(--warn-bg); border-color: var(--warn); }
 .k.done { background: var(--nv-bg); border-color: var(--nv-line-strong); }
 
-.caveat { margin-top: var(--s-4); font-size: 13px; line-height: 1.6;
+.caveat { margin-top: var(--s-4); font-size: 14px; line-height: 1.6;
           color: var(--nv-text-faint); max-width: 70ch; }
 
 @media (max-width: 760px) {
   .cell { min-height: 76px; }
-  .event { font-size: 10px; }
+  .nav { width: 100%; }
   .tally { width: 100%; margin-left: 0; }
 }
 </style>

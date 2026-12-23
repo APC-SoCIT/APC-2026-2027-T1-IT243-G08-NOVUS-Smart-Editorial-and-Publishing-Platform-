@@ -81,16 +81,16 @@ const scope = computed(() => {
 h4 { margin: 0 0 var(--s-3); font-size: 14px; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
          gap: var(--s-3) var(--s-6); margin: 0; }
-dt { font-size: 11px; letter-spacing: .5px; text-transform: uppercase;
+dt { font-size: 13px; letter-spacing: .5px; text-transform: uppercase;
      color: var(--nv-text-muted); margin-bottom: 3px; }
 dd { margin: 0; font-size: 14px; color: var(--nv-text); }
 dd b { font-size: 16px; }
-dd small { display: block; font-size: 12px; color: var(--nv-text-faint); margin-top: 2px; }
+dd small { display: block; font-size: 13px; color: var(--nv-text-faint); margin-top: 2px; }
 .mismatch { margin: var(--s-3) 0 0; padding: 9px 12px; border-radius: var(--r-sm);
-            background: var(--nv-bg); font-size: 13px; color: var(--bad); font-weight: 600; }
-.sents h5 { margin: var(--s-4) 0 6px; font-size: 12px; color: var(--nv-text-muted); }
+            background: var(--nv-bg); font-size: 14px; color: var(--bad); font-weight: 600; }
+.sents h5 { margin: var(--s-4) 0 6px; font-size: 13px; color: var(--nv-text-muted); }
 .sents ul { margin: 0; padding-left: 18px; }
-.sents li { font-size: 13px; line-height: 1.5; margin-bottom: 4px; color: var(--nv-text); }
-.sents li span { color: var(--nv-text-faint); font-size: 12px; }
-.foot { margin: var(--s-3) 0 0; font-size: 12px; color: var(--nv-text-faint); line-height: 1.5; }
+.sents li { font-size: 14px; line-height: 1.5; margin-bottom: 4px; color: var(--nv-text); }
+.sents li span { color: var(--nv-text-faint); font-size: 13px; }
+.foot { margin: var(--s-3) 0 0; font-size: 13px; color: var(--nv-text-faint); line-height: 1.5; }
 </style>
