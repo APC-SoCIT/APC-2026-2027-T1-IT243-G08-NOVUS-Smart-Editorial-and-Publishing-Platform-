@@ -89,7 +89,14 @@ onMounted(load)
 
 function startRevision() {
   // Prefilled from the evaluation (UC-1.7): the editor accepts, edits or removes.
-  const s = article.value?.latest_evaluation?.suggestions || []
+  // Notes the new copy still hasn't answered come first, so nobody retypes them.
+  const ev = article.value?.latest_evaluation
+  const s = [
+    ...(ev?.note_checks || []).filter((c) => ['NOT_FIXED', 'PARTLY'].includes(c.status))
+      .map((c) => ({ section: c.section, note_type: c.note_type,
+                     instruction: c.instruction, priority: c.priority })),
+    ...(ev?.suggestions || []),
+  ]
   notes.value = s.length
     ? s.map(x => ({ ...x }))
     : [{ section: '', note_type: 'STRUCTURE', instruction: '', priority: 'MEDIUM' }]

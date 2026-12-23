@@ -1,5 +1,5 @@
 """The evaluation instructions are sent as a cached system block, long enough
-to be cached by Haiku 5.5 (512-token minimum), while the article itself stays
+to be cached by Haiku 5.5 (1,024-token minimum), while the article itself stays
 outside the cached prefix."""
 import json
 
@@ -43,8 +43,8 @@ def test_instructions_are_a_cached_system_block(settings, monkeypatch):
     # The article is not part of the cached prefix.
     assert "The body of the piece." not in system[-1]["text"]
     assert "The body of the piece." in CapturingClient.sent["messages"][0]["content"]
-    # Comfortably over Haiku 5.5's 512-token minimum (about 4 characters a token).
-    assert len(services.EVAL_SYSTEM_PROMPT) / 4 > 600
+    # Over Haiku 5.5's 1,024-token minimum (at most about 5 characters a token).
+    assert len(services.EVAL_SYSTEM_PROMPT) / 5 > 1024
     assert result["overall_score"] == 89
 
 

@@ -5,12 +5,29 @@ const props = defineProps({
   evaluation: { type: Object, default: null },
   returnedByAi: { type: Boolean, default: false },
   threshold: { type: Number, default: 70 },
+  // 'writer' in the composer, 'reviewer' on the review page
+  audience: { type: String, default: 'reviewer' },
 })
 
 const typeLabel = {
   GRAMMAR: 'Grammar', TONE: 'Tone',
   STRUCTURE: 'Structure', FACTUAL: 'Factual',
 }
+
+/* What became of each note from the last round, unfinished ones first. */
+const STATUS = {
+  NOT_FIXED: { label: 'Not fixed', cls: 'bad', order: 0 },
+  PARTLY: { label: 'Partly fixed', cls: 'warn', order: 1 },
+  NOT_CHECKED: { label: 'Not checked', cls: 'none', order: 2 },
+  FIXED: { label: 'Fixed', cls: 'ok', order: 3 },
+}
+const checks = computed(() => (props.evaluation?.note_checks || [])
+  .map((c) => ({ ...c, s: STATUS[c.status] || STATUS.NOT_CHECKED }))
+  .sort((a, b) => a.s.order - b.s.order))
+const fixedCount = computed(() => checks.value.filter((c) => c.status === 'FIXED').length)
+
+const KIND = { NAME: 'Name', FIGURE: 'Figure', DATE: 'Date', QUOTE: 'Quote', CLAIM: 'Claim' }
+const facts = computed(() => props.evaluation?.facts || [])
 
 const rewrite = computed(() => props.evaluation?.verdict === 'REWRITE')
 // An editor deserves to know which words came from the machine.
@@ -72,6 +89,23 @@ const accepted = computed(() => props.evaluation?.accepted_history
 
     <blockquote v-if="evaluation.summary" class="summary">{{ evaluation.summary }}</blockquote>
 
+    <div v-if="checks.length" class="sugs">
+      <h5>{{ audience === 'writer' ? 'Did you fix it?' : 'Notes from the last round' }}
+        <span>{{ fixedCount }} of {{ checks.length }} fixed</span></h5>
+      <ul>
+        <li v-for="c in checks" :key="c.note_id" class="sug">
+          <div class="tags">
+            <span class="tag st" :class="c.s.cls">{{ c.s.label }}</span>
+            <span v-if="c.section" class="sec">{{ c.section }}</span>
+            <span class="sec">{{ c.from || 'AI pre-screening' }}</span>
+          </div>
+          <p>{{ c.instruction }}</p>
+          <p v-if="c.comment" class="cmt">{{ c.comment }}</p>
+        </li>
+      </ul>
+      <p class="aid">The AI's reading of the new copy. It doesn't change the score.</p>
+    </div>
+
     <div v-if="evaluation.suggestions?.length" class="sugs">
       <h5>Suggested improvements <span>{{ evaluation.suggestions.length }}</span></h5>
       <ul>
@@ -85,6 +119,20 @@ const accepted = computed(() => props.evaluation?.accepted_history
         </li>
       </ul>
     </div>
+
+    <details v-if="facts.length" class="facts" :open="audience === 'reviewer'">
+      <summary>Facts to verify <span>{{ facts.length }}</span></summary>
+      <ul>
+        <li v-for="(f, i) in facts" :key="i">
+          <span class="tag">{{ KIND[f.kind] || 'Claim' }}</span>
+          <div><q>{{ f.text }}</q><small v-if="f.check">{{ f.check }}</small></div>
+        </li>
+      </ul>
+      <p class="aid">
+        Look these up before the article is printed. The AI lists them; it does
+        not know whether they are right, and it may have missed some.
+      </p>
+    </details>
 
     <details v-if="accepted.length" class="aifix">
       <summary>{{ accepted.length }} AI-suggested
@@ -166,6 +214,26 @@ const accepted = computed(() => props.evaluation?.accepted_history
          border: 1px solid var(--nv-line); }
 .sec { font-size: 13px; color: var(--nv-text-faint); }
 
+.st { font-weight: 600; }
+.st.ok { background: var(--ok-bg); color: var(--ok); }
+.st.warn { background: var(--warn-bg); color: var(--warn); }
+.st.bad { background: var(--bad-bg); color: var(--bad); }
+.st.none { background: var(--nv-surface); color: var(--nv-text-muted);
+           border: 1px solid var(--nv-line-strong); }
+.sug .cmt { margin-top: 4px; color: var(--nv-text-muted); }
+.aid { margin: var(--s-3) 0 0; font-size: 13px; line-height: 1.5; color: var(--nv-text-faint); }
+.facts { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--nv-line); }
+.facts summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--nv-text);
+                 min-height: 32px; }
+.facts summary span { margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+                      background: var(--nv-bg); color: var(--nv-text-muted); font-size: 13px; }
+.facts ul { list-style: none; margin: 0; padding: 0; }
+.facts li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0;
+            border-bottom: 1px solid var(--nv-line); }
+.facts li .tag { flex: 0 0 64px; text-align: center; }
+.facts li div { min-width: 0; }
+.facts q { font-size: 14px; line-height: 1.5; color: var(--nv-text); overflow-wrap: anywhere; }
+.facts small { display: block; margin-top: 2px; font-size: 13px; color: var(--nv-text-muted); }
 .aifix { margin-top: var(--s-4); font-size: 14px; color: var(--nv-text-muted); }
 .aifix summary { cursor: pointer; font-weight: 600; color: var(--nv-text); }
 .aifix ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }

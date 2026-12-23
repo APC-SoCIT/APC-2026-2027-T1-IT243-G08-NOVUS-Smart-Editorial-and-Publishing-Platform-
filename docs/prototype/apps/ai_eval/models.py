@@ -49,6 +49,13 @@ class ArticleEvaluation(TimeStampedModel):
     # passage appears exactly once in the copy that was assessed.
     fixes = models.JSONField(default=list, blank=True)
 
+    # What became of each note from the last round, as a snapshot:
+    # {note_id, section, instruction, note_type, priority, from, status, comment}.
+    note_checks = models.JSONField(default=list, blank=True)
+    # Names, figures, dates, quotes and claims for a person to verify:
+    # {text, kind, check}. Listed, never judged true or false.
+    facts = models.JSONField(default=list, blank=True)
+
     raw_response = models.JSONField(default=dict, blank=True)
     # Follows the configured model, so the default never drifts from what
     # services.py actually calls (it always sets this explicitly anyway).
