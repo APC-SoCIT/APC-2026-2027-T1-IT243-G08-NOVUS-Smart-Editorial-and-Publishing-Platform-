@@ -250,7 +250,11 @@ const grouped = computed(() => {
           <div class="meta">
             <span class="t">{{ d.issue_title }} · {{ d.version }}</span>
             <UiBadge :status="d.status" />
-            <p v-if="d.revision_notes" class="notes">{{ d.revision_notes }}</p>
+            <p v-if="d.recheck_reason" class="notes">
+              The articles changed after this was approved, so an editor is checking it
+              again. {{ d.recheck_reason }} You can upload a new version now if it needs one.
+            </p>
+            <p v-else-if="d.revision_notes" class="notes">{{ d.revision_notes }}</p>
           </div>
           <PdfCard v-if="d.file" :design="d" />
         </li>

@@ -52,7 +52,7 @@ def _editor_items(user):
               for a in Article.objects.filter(status=S.OPEN)]
     items += [_article(a, "Place in an issue", "/editor")
               for a in Article.objects.filter(status=S.APPROVED, issue__isnull=True)]
-    items += [_issue(d.issue, f"Review layout {d.version}", "/editor")
+    items += [_issue(d.issue, f"{'Approve layout again' if d.recheck_reason else 'Review layout'} {d.version}", "/editor")
               for d in MagazineDesign.objects.filter(
                   status=MagazineDesign.Status.PENDING_REVIEW).select_related("issue")]
     return items

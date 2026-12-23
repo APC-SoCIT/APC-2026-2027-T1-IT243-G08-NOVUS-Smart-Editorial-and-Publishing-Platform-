@@ -47,6 +47,11 @@ def publish_issue(issue, publisher):
     must never leave articles visible under an unpublished issue (UC-2.5 E2)."""
     from apps.issues.models import Issue
 
+    # Locked and read again: the scheduled release and a publisher pressing
+    # Publish can arrive together, and readers must hear about it once.
+    issue.status = (Issue.objects.select_for_update()
+                    .values_list("status", flat=True).get(pk=issue.pk))
+
     if issue.status in (Issue.Status.PUBLISHED, Issue.Status.ARCHIVED):
         raise NotReady([f"Issue is already {issue.get_status_display().lower()}."])
 
@@ -97,6 +102,52 @@ def publish_issue(issue, publisher):
         logger.exception("Retention sweep failed for issue %s", issue.number)
 
     return issue
+
+
+def release_due_issues():
+    """UC-2.4: publish every scheduled issue whose time has come.
+
+    Safe to call as often as anyone likes: with nothing due it is one small
+    query. An issue that is no longer ready goes back to closed and its
+    publisher is told why, rather than being tried again for ever.
+
+    Returns the numbers released.
+    """
+    from apps.accounts.models import User
+    from apps.issues.models import Issue
+    from apps.notifications.models import Notification
+    from apps.notifications.services import notify_many
+
+    due = list(Issue.objects.filter(status=Issue.Status.SCHEDULED,
+                                    scheduled_for__lte=timezone.now())
+               .order_by("scheduled_for").values_list("pk", flat=True))
+    released = []
+    for pk in due:
+        try:
+            with transaction.atomic():
+                issue = (Issue.objects.select_for_update()
+                         .filter(pk=pk, status=Issue.Status.SCHEDULED,
+                                 scheduled_for__lte=timezone.now()).first())
+                if issue is None:       # someone else got to it first
+                    continue
+                publishers = User.objects.filter(role=User.Role.PUBLISHER, is_active=True)
+                link = f"/publisher/issue/{issue.pk}"
+                try:
+                    publish_issue(issue, issue.scheduled_by)
+                except NotReady as exc:
+                    issue.unschedule()
+                    notify_many(publishers, Notification.Kind.REVISION,
+                                (f"Issue #{issue.number} was not released as "
+                                 f"scheduled. {exc.reasons[0]}")[:255], link)
+                    continue
+                notify_many(publishers, Notification.Kind.PUBLISHED,
+                            f"Issue #{issue.number} was released on schedule.", link)
+                released.append(issue.number)
+        except Exception:
+            # One failing issue must not hold back the others, or break the
+            # page that prompted the check. It stays scheduled and is retried.
+            logger.exception("Scheduled release failed for issue id %s", pk)
+    return released
 
 
 @transaction.atomic

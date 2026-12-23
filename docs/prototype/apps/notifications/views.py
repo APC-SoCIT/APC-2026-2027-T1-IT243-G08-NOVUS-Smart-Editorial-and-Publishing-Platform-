@@ -1,3 +1,4 @@
+import hmac
 import io
 
 from rest_framework import permissions, viewsets
@@ -7,6 +8,28 @@ from rest_framework.response import Response
 
 from .models import Notification, NotificationPreference
 from .serializers import NotificationPreferenceSerializer, NotificationSerializer
+
+
+def scheduler_allowed(request):
+    """The shared secret an outside timer sends instead of signing in."""
+    from django.conf import settings
+    expected = getattr(settings, "SCHEDULER_TOKEN", "")
+    supplied = request.headers.get("X-Scheduler-Token", "")
+    return bool(expected) and hmac.compare_digest(supplied.encode(), expected.encode())
+
+
+class ReleaseIssuesView(APIView):
+    """Publishes scheduled issues whose time has come (UC-2.4). A timer calls
+    this every few minutes; calling it more often does no harm."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        from apps.publishing.services import release_due_issues
+        if not scheduler_allowed(request):
+            return Response({"detail": "Not authorised."}, status=403)
+        return Response({"released": release_due_issues()})
 
 
 class DeadlineCheckView(APIView):
@@ -28,13 +51,9 @@ class DeadlineCheckView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        from django.conf import settings
         from django.core.management import call_command
 
-        expected = getattr(settings, "SCHEDULER_TOKEN", "")
-        supplied = request.headers.get("X-Scheduler-Token", "")
-
-        if not expected or supplied != expected:
+        if not scheduler_allowed(request):
             return Response({"detail": "Not authorised."}, status=403)
 
         out = io.StringIO()
@@ -42,6 +61,7 @@ class DeadlineCheckView(APIView):
         # The same daily call ends lapsed subscriptions and sends renewal
         # reminders (UC-4.4 step 4.1), so there is one schedule to keep.
         call_command("subscription_upkeep", stdout=out)
+        call_command("release_issues", stdout=out)
         return Response({"ran": True, "output": out.getvalue().strip()})
 
 

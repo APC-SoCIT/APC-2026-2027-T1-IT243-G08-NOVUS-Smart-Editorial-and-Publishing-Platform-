@@ -3,7 +3,8 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
-import { longDate } from '../composables/useDates'
+import { longDate, longDateTime } from '../composables/useDates'
+import { confirm } from '../composables/useConfirm'
 import StaffLayout from '../components/StaffLayout.vue'
 import SlideOver from '../components/SlideOver.vue'
 import ArticlePreview from '../components/ArticlePreview.vue'
@@ -40,6 +41,27 @@ const ready = computed(() => unpublished.value.filter(i => i.is_ready))
 const prep = computed(() => unpublished.value.filter(i => !i.is_ready))
 const issueRows = computed(() => (tab.value === 'ready' ? ready.value : prep.value))
 const live = computed(() => issues.value.filter(i => i.status === 'PUBLISHED'))
+
+// Everything published except the newest, which stays on the newsstand.
+const older = computed(() => [...live.value]
+  .sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0)
+                  || b.number - a.number).slice(1))
+
+async function archiveOlder() {
+  error.value = ''
+  const n = older.value.length
+  if (!(await confirm({
+    title: `Archive ${n} older issue${n === 1 ? '' : 's'}?`,
+    message: older.value.map((i) => `Issue ${i.number}`).join(', '),
+    points: ['Readers can still find and read them in the public archive.',
+             'The current issue stays where it is.'],
+    confirmLabel: 'Archive',
+  }))) return
+  busy.value = 'archive'
+  try { await api.post('/publication/issues/archive-older/'); await load() }
+  catch (e) { error.value = e.response?.data?.detail || 'Could not archive those issues.' }
+  finally { busy.value = null }
+}
 
 const TABS = computed(() => [
   { key: 'signoff', label: 'Needs sign-off', count: signoff.value.length },
@@ -189,8 +211,9 @@ const pct = (i) => i.total_articles
               <span class="num">Issue {{ i.number }}</span>
               <span class="t">{{ i.title }}</span>
             </div>
-            <UiBadge :tone="i.is_ready ? 'ok' : 'neutral'">
-              {{ i.is_ready ? 'Ready to publish' : 'In preparation' }}
+            <UiBadge v-if="i.status === 'SCHEDULED'" tone="info">Scheduled</UiBadge>
+            <UiBadge v-else :tone="i.is_ready ? 'ok' : 'neutral'">
+              {{ !i.is_ready ? 'In preparation' : i.status === 'PLANNING' ? 'Ready to close' : 'Ready to publish' }}
             </UiBadge>
           </div>
 
@@ -212,7 +235,10 @@ const pct = (i) => i.total_articles
             <span :class="i.replica_available ? 'yes' : 'no'">
               {{ i.replica_available ? '✓' : '○' }} Digital edition
             </span>
-            <span v-if="i.target_release_date" class="date">
+            <span v-if="i.scheduled_for" class="date">
+              Goes live {{ longDateTime(i.scheduled_for) }}
+            </span>
+            <span v-else-if="i.target_release_date" class="date">
               Target {{ longDate(i.target_release_date) }}
             </span>
           </div>
@@ -240,7 +266,11 @@ const pct = (i) => i.total_articles
     <template v-else>
       <UiEmpty v-if="!live.length" icon="★" title="Nothing published yet"
                body="Published issues appear here and on the public archive." />
-      <ul v-else class="rows">
+      <div v-if="older.length" class="bulk">
+        <p>{{ older.length }} older issue{{ older.length === 1 ? ' is' : 's are' }} still listed here.</p>
+        <UiButton :loading="busy === 'archive'" @click="archiveOlder">Archive older issues</UiButton>
+      </div>
+      <ul v-if="live.length" class="rows">
         <li v-for="i in live" :key="i.id" class="row" tabindex="0" role="button"
             @click="router.push(`/publisher/issue/${i.id}`)"
             @keyup.enter="router.push(`/publisher/issue/${i.id}`)">
@@ -360,6 +390,9 @@ const pct = (i) => i.total_articles
 </template>
 
 <style scoped>
+.bulk { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+        gap: 12px; margin-bottom: 14px; }
+.bulk p { margin: 0; font-size: 14px; color: var(--nv-text-muted); }
 .alert { background: var(--bad-bg); border: 1px solid var(--bad-line);
          color: var(--bad); padding: var(--s-4) var(--s-5);
          border-radius: var(--r-md); font-size: 15px; margin: 0 0 var(--s-4); }

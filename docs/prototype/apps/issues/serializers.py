@@ -22,7 +22,8 @@ class IssueListSerializer(serializers.ModelSerializer):
             "has_approved_design", "replica_available",
             "is_closed", "closed_at", "reopen_reason", "created_at",
         ]
-        read_only_fields = ["id", "status", "scheduled_for", "published_at", "created_at"]
+        read_only_fields = ["id", "status", "scheduled_for", "published_at",
+                            "closed_at", "reopen_reason", "created_at"]
 
     def get_cover_image(self, obj):
         c = obj.effective_cover
@@ -37,10 +38,11 @@ class IssueDetailSerializer(IssueListSerializer):
     blocking_reasons = serializers.SerializerMethodField()
     replica_warnings = serializers.SerializerMethodField()
     design = serializers.SerializerMethodField()
+    is_current = serializers.SerializerMethodField()
 
     class Meta(IssueListSerializer.Meta):
         fields = IssueListSerializer.Meta.fields + [
-            "articles", "blocking_reasons", "replica_warnings", "design",
+            "articles", "blocking_reasons", "replica_warnings", "design", "is_current",
         ]
 
     def get_articles(self, obj):
@@ -55,9 +57,13 @@ class IssueDetailSerializer(IssueListSerializer):
     def get_replica_warnings(self, obj):
         return obj.replica_warnings()
 
+    def get_is_current(self, obj):
+        current = Issue.current()
+        return current is not None and current.pk == obj.pk
+
     def get_design(self, obj):
         from apps.design.serializers import MagazineDesignSerializer
-        d = obj.approved_design
+        d = obj.approved_design or obj.layout_to_recheck
         return MagazineDesignSerializer(d).data if d else None
 
 

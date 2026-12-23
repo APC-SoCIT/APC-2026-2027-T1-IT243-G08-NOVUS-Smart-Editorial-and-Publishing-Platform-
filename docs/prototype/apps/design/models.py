@@ -58,6 +58,10 @@ class MagazineDesign(TimeStampedModel):
     reviewed_at = models.DateTimeField(null=True, blank=True)
     revision_notes = models.TextField(blank=True)
 
+    # Set when an approved layout goes back to the editor because the issue's
+    # articles changed after it was approved. Cleared by the next decision.
+    recheck_reason = models.CharField(max_length=400, blank=True)
+
     file_size = models.PositiveBigIntegerField(
         default=0,
         help_text="Bytes, recorded at upload so storage can be reported "

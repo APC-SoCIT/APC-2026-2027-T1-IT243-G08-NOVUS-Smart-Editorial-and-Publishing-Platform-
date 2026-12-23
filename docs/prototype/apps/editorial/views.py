@@ -9,6 +9,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from django.db import IntegrityError, transaction
+from django.db.models import Max
 from apps.ai_eval.current import current_evaluation
 from apps.ai_eval.fixes import apply_fix, band_for, pending_fixes
 from apps.ai_eval.models import FixDecision
@@ -16,6 +17,7 @@ from apps.ai_eval.models import ArticleEvaluation
 from apps.ai_eval.serializers import ArticleEvaluationSerializer
 from apps.ai_eval.services import evaluate_article
 from apps.common.permissions import role_permission, staff_permission
+from apps.design.recheck import contents_changed
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 from apps.publishing.services import NotReady, publish_article
@@ -75,6 +77,24 @@ def compose_link(article):
     """Where the author edits: editors and writers have their own paths."""
     staff = article.writer.role in (article.writer.Role.EDITOR, article.writer.Role.ADMIN)
     return f"/compose/{article.id}" if staff else f"/writer/compose/{article.id}"
+
+
+# An article is written in these stages and in no others. After that its text
+# is what was reviewed, approved or published, and changes only by going back.
+WRITABLE = (Article.Status.ASSIGNED, Article.Status.DRAFTING,
+            Article.Status.REVISION_REQUESTED)
+PHOTO_FIELDS = {"hero_image", "hero_caption"}
+
+
+def edit_refusal(article, user, fields):
+    """Why this person may not change these fields now, or None. Editors may
+    still correct photography after the writing is done."""
+    if article.status in WRITABLE:
+        return None
+    if user.role in (user.Role.EDITOR, user.Role.ADMIN) and set(fields) <= PHOTO_FIELDS:
+        return None
+    return (f"This article is {article.get_status_display().lower()}, so it can "
+            f"no longer be edited. It has to go back to its writer first.")
 
 
 class ArticlePagination(PageNumberPagination):
@@ -221,6 +241,12 @@ class ArticleViewSet(viewsets.ModelViewSet):
         # Everything else (lists, details, timelines, the staff archive) is
         # for staff; each role's queryset then narrows what it may see.
         return [staff_permission()]
+
+    def partial_update(self, request, *args, **kwargs):
+        refusal = edit_refusal(self.get_object(), request.user, request.data.keys())
+        if refusal:
+            return Response({"detail": refusal}, status=status.HTTP_409_CONFLICT)
+        return super().partial_update(request, *args, **kwargs)
 
     @action(detail=True, methods=["post"])
     def submit(self, request, pk=None):
@@ -1085,6 +1111,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
         article.save(update_fields=["status", "issue", "is_premium", "updated_at"])
 
         if left_issue:
+            contents_changed(left_issue, f'"{article.title[:120]}" was taken out.')
             from apps.accounts.models import User
             from apps.notifications.services import notify_many
             notify_many(
@@ -1146,6 +1173,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
         # Withdrawal is permitted even from a closed issue — a legal or
         # factual problem cannot wait for a reopening — but the publisher is
         # told, because they planned a layout around those contents.
+        left_issue = article.issue
         was_closed_issue = article.issue if (
             article.issue_id and article.issue.is_closed) else None
         article.issue = None
@@ -1154,6 +1182,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
         article.save(update_fields=["issue", "status", "withdrawal_reason",
                                     "updated_at"])
 
+        contents_changed(left_issue, f'"{article.title[:120]}" was withdrawn.')
         if was_closed_issue:
             from apps.accounts.models import User
             from apps.notifications.services import notify_many
@@ -1183,11 +1212,23 @@ class ArticleViewSet(viewsets.ModelViewSet):
             )
 
         issue_id = request.data.get("issue")
+        before = article.issue
+        if before and str(before.pk) == str(issue_id):
+            return Response(ArticleDetailSerializer(article).data)
+        if before and before.is_closed:
+            return Response(
+                {"detail": f"Issue #{before.number} is closed and its contents "
+                           f"are fixed. Ask the publisher to reopen it."},
+                status=status.HTTP_409_CONFLICT)
+
         if issue_id in (None, ""):
             # Leaving an issue makes it a free standalone web piece.
             article.issue = None
             article.is_premium = False
-            article.save(update_fields=["issue", "is_premium", "updated_at"])
+            article.issue_order = 0
+            article.save(update_fields=["issue", "is_premium", "issue_order",
+                                        "updated_at"])
+            contents_changed(before, f'"{article.title[:120]}" was taken out.')
             return Response(ArticleDetailSerializer(article).data)
 
         try:
@@ -1209,7 +1250,11 @@ class ArticleViewSet(viewsets.ModelViewSet):
         # The issue is the paid product (UC-8.2).
         article.issue = issue
         article.is_premium = True
-        article.save(update_fields=["issue", "is_premium", "updated_at"])
+        # A newcomer goes last; the publisher moves it from there.
+        article.issue_order = (issue.articles.aggregate(n=Max("issue_order"))["n"] or 0) + 1
+        article.save(update_fields=["issue", "is_premium", "issue_order", "updated_at"])
+        contents_changed(before, f'"{article.title[:120]}" was taken out.')
+        contents_changed(issue, f'"{article.title[:120]}" was added.')
         return Response(ArticleDetailSerializer(article).data)
 
     @action(detail=True, methods=["post"])
@@ -1262,6 +1307,9 @@ class ArticleImageViewSet(viewsets.ModelViewSet):
         )
         if not allowed:
             raise PermissionDenied("You cannot add images to this article.")
+        refusal = edit_refusal(article, user, PHOTO_FIELDS)
+        if refusal:
+            raise PermissionDenied(refusal)
         serializer.save(uploaded_by=user)
 
     def perform_destroy(self, instance):
@@ -1274,6 +1322,9 @@ class ArticleImageViewSet(viewsets.ModelViewSet):
         )
         if not allowed:
             raise PermissionDenied("You cannot remove images from this article.")
+        refusal = edit_refusal(instance.article, user, PHOTO_FIELDS)
+        if refusal:
+            raise PermissionDenied(refusal)
         instance.delete()
 
 
