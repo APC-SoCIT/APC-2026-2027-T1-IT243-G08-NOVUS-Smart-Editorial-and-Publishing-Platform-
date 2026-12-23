@@ -45,7 +45,7 @@
 
   --nv-text:            #16202f;
   --nv-text-muted:      #5c6875;
-  --nv-text-faint:      #6b7480;   /* 4.9:1 on --nv-surface — passes AA */
+  --nv-text-faint:      #616a76;   /* 5.1:1 on --nv-bg — passes AA */
 
   /* ---- semantic ---- */
   --ok: #1c6b45;   --ok-bg: #eaf7f0;   --ok-line: #c9e6d4;
@@ -150,7 +150,7 @@ button { font-family: inherit; }
 
   --nv-text:          #e7eaef;   /* 13.1:1 — AAA  */
   --nv-text-muted:    #a4adbb;   /*  7.2:1 — AA   */
-  --nv-text-faint:    #7b8595;   /*  4.6:1 — AA   */
+  --nv-text-faint:    #8e98a8;   /*  5.6:1 — AA   */
 
   --nv-navy:          #0d1117;
   --nv-navy-2:        #2f4a78;   /* lifted: the light-mode navy
@@ -187,6 +187,7 @@ button { font-family: inherit; }
 [data-theme="dark"] textarea::placeholder { color: var(--nv-text-faint); }
 
 [data-theme="dark"] .apexcharts-text tspan { fill: var(--nv-text-muted); }
+[data-theme="dark"] .apexcharts-legend-text { color: var(--nv-text-muted) !important; }
 [data-theme="dark"] .apexcharts-gridline { stroke: var(--nv-line); }
 [data-theme="dark"] .apexcharts-tooltip {
   background: var(--nv-surface) !important;

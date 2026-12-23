@@ -2,10 +2,12 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import './styles/tokens.css'
 import './styles/boss-account.css'
+import './styles/workspace.css'
 import App from './App.vue'
 import router from './router'
 import VueApexCharts from 'vue3-apexcharts'
 import { useThemeStore } from './stores/theme'
+import { useTextSizeStore } from './stores/textSize'
 import { useReaderThemeStore } from './stores/readerTheme'
 import { useAuthStore } from './stores/auth'
  
@@ -16,6 +18,7 @@ app.use(pinia).use(router).use(VueApexCharts)
  
 // Applied before mount so the first paint is already the right theme.
 useThemeStore(pinia).init()
+useTextSizeStore(pinia).apply()
 useReaderThemeStore(pinia).init()
  
 // The session is over: the refresh token expired, or a password reset ended
