@@ -214,13 +214,16 @@ def _evaluate_once(article, timeout) -> dict:
     )
     message = client.messages.create(
         model=settings.ANTHROPIC_EVAL_MODEL,
-        max_tokens=3800,  # room for quick fixes, follow-up and facts
+        # Room for quick fixes, follow-up and facts. The model thinks before
+        # answering and that counts here too. A cap, not a cost: only tokens
+        # actually produced are billed.
+        max_tokens=8000,
         # Prompt caching. The instructions are identical on every call, so
         # they are cached: a repeat within five minutes reads them at a tenth
         # of the input price and starts answering sooner. Only the article
         # (in messages) is new each time. Below the model's minimum prompt
         # length the marker is ignored without error, so it is safe on any
-        # model. Haiku 5.5's minimum is 1,024 tokens; cache_read in the log line
+        # model. Haiku 5.5's minimum is 512 tokens; cache_read in the log line
         # below shows whether a call was served from the cache.
         system=[{"type": "text", "text": EVAL_SYSTEM_PROMPT,
                  "cache_control": {"type": "ephemeral"}}],
@@ -314,6 +317,10 @@ def suggest_category(topic, brief, names) -> dict:
     message = client.messages.create(
         model=settings.ANTHROPIC_EVAL_MODEL,
         max_tokens=150,
+        # Choosing from a list needs no thinking, which would otherwise be
+        # able to use up this small limit before any answer is written.
+        # Sent as extra_body: the pinned library predates the option.
+        extra_body={"thinking": {"type": "disabled"}},
         system=CATEGORY_SYSTEM_PROMPT,
         messages=[{"role": "user",
                    "content": f"Sections:\n{sections}\n\nTopic: {topic.strip()[:300]}{angle}"}],
