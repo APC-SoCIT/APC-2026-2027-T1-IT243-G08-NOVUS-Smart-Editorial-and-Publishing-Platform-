@@ -118,6 +118,7 @@ const groups = computed(() => {
         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
         <path d="M13.73 21a2 2 0 0 1-3.46 0" />
       </svg>
+      <span class="blabel" aria-hidden="true">Notifications</span>
       <span v-if="unread" class="badge" aria-hidden="true">
         {{ unread > 99 ? '99+' : unread }}
       </span>
@@ -157,6 +158,9 @@ const groups = computed(() => {
           </ul>
         </template>
       </div>
+      <router-link to="/notifications" class="settings" @click="open = false">
+        Notification settings
+      </router-link>
     </div>
   </div>
 </template>
@@ -166,30 +170,36 @@ const groups = computed(() => {
 .filters { display: flex; gap: 2px; padding: 8px 10px;
            border-bottom: 1px solid var(--nv-line); }
 .filters button { flex: 1; background: none; border: 0; padding: 6px;
-                  font-size: 12px; color: var(--nv-text-muted);
+                  font-size: 13px; color: var(--nv-text-muted);
                   border-radius: var(--r-sm); cursor: pointer;
                   font-family: inherit; }
 .filters button:hover { background: var(--nv-bg); }
 .filters button.on { background: var(--nv-navy-2); color: #fff;
                      font-weight: 600; }
 .scroll { max-height: 360px; overflow-y: auto; }
-.glabel { margin: 0; padding: 8px 14px 4px; font-size: 11px;
+.glabel { margin: 0; padding: 8px 14px 4px; font-size: 13px;
           letter-spacing: .05em; text-transform: uppercase;
           color: var(--nv-text-faint); background: var(--nv-bg); }
+.settings { display: flex; align-items: center; justify-content: center; min-height: 44px;
+            border-top: 1px solid var(--nv-line); font-size: 14px; font-weight: 600;
+            color: var(--info); }
+.settings:hover { background: var(--nv-bg); }
 .bell { position: relative; border: 1px solid var(--nv-line-strong); background: var(--nv-surface); border-radius: var(--r-sm);
-        padding: 7px 13px; font-size: 13px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+        font-family: inherit;
+        padding: 0 14px; font-size: 14px; cursor: pointer;
         color: var(--nv-text); }
 .bell.active { background: var(--nv-bg); border-color: var(--nv-text-faint); }
 .badge { position: absolute; top: -7px; right: -7px; background: #c0392b; color: #fff;
-         font-size: 10px; min-width: 18px; height: 18px; border-radius: 9px;
+         font-size: 13px; min-width: 18px; height: 18px; border-radius: 9px;
          display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
-.panel { position: absolute; right: 0; top: 38px; width: 320px; background: var(--nv-surface);
+.panel { position: absolute; right: 0; top: calc(100% + 6px); width: 320px; background: var(--nv-surface);
          border: 1px solid var(--nv-line); border-radius: 10px; z-index: 20;
          box-shadow: 0 8px 26px rgba(0,0,0,.10); overflow: hidden; }
 .phead { display: flex; justify-content: space-between; align-items: center;
-         padding: 11px 14px; border-bottom: 1px solid var(--nv-line); font-size: 12px;
+         padding: 11px 14px; border-bottom: 1px solid var(--nv-line); font-size: 13px;
          letter-spacing: .5px; text-transform: uppercase; color: var(--nv-text-muted); }
-.mark { border: 0; background: none; color: var(--nv-accent); font-size: 11px; cursor: pointer; }
+.mark { border: 0; background: none; color: var(--nv-accent); font-size: 13px; cursor: pointer; }
 ul { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; }
 li { padding: 11px 14px; border-bottom: 1px solid var(--nv-line);
      cursor: pointer; color: var(--nv-text); }
@@ -197,7 +207,13 @@ li:hover { background: var(--nv-bg); }
 li.unread { background: var(--nv-accent-soft); }
 li.unread:hover { background: var(--nv-accent-soft); }
 li.urgent p { color: var(--bad); }
-li p { margin: 0 0 3px; font-size: 13px; line-height: 1.45; }
-li small { font-size: 11px; color: var(--nv-text-faint); }
-.empty { padding: 22px 14px; margin: 0; font-size: 13px; color: var(--nv-text-faint); text-align: center; }
+li p { margin: 0 0 3px; font-size: 14px; line-height: 1.45; }
+li small { font-size: 13px; color: var(--nv-text-faint); }
+.empty { padding: 22px 14px; margin: 0; font-size: 14px; color: var(--nv-text-faint); text-align: center; }
+
+@media (max-width: 780px) {
+  .bell-wrap { position: static; }
+  .bell svg { display: none; }
+  .panel { left: 12px; right: 12px; width: auto; top: calc(100% - 6px); }
+}
 </style>

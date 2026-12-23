@@ -23,6 +23,8 @@ export function sideOf(route, role) {
   // shared account pages follow whoever is signed in
   const staffUser = !!role && role !== 'READER'
   if (staffUser && ['/account', '/change-password'].includes(route.path)) return 'novus'
+  // a mistyped address keeps staff in the workspace
+  if (staffUser && route.meta?.notFound) return 'novus'
   return 'boss'
 }
 

@@ -187,10 +187,10 @@ const pullBackNow = () => act(async () => {
 <template>
   <StaffLayout v-if="!loading && article"
                :title="article.title"
+               :back="home"
                :subtitle="`${article.writer_name} · ${article.category || 'No category yet'} · ${article.reading_time} min read`">
 
     <div class="topline">
-      <router-link :to="home" class="back">← Back to dashboard</router-link>
       <span class="state-pill"><UiBadge :status="article.status" dot /></span>
     </div>
 
@@ -442,8 +442,6 @@ const pullBackNow = () => act(async () => {
 .topline { display: flex; justify-content: space-between; align-items: center;
            gap: var(--s-4); margin-bottom: var(--s-4); flex-wrap: wrap; }
 .topline > * { flex: 0 0 auto; }
-.back { font-size: 14px; color: var(--nv-text-muted); }
-.back:hover { color: var(--nv-accent); }
 .loading { padding: 60px; text-align: center; color: var(--nv-text-faint); }
 
 /* Copy on the left at a readable measure, reference on the right. Stacking
@@ -453,7 +451,7 @@ const pullBackNow = () => act(async () => {
 .reading { min-width: 0; }
 .context { position: sticky; top: var(--s-4); display: flex;
            flex-direction: column; gap: var(--s-4);
-           max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 2px; }
+           max-height: calc(var(--nv-screen) - 32px); overflow-y: auto; padding-right: 2px; }
 
 .body { border: 1px solid var(--nv-line); border-radius: var(--r-md);
         padding: var(--s-6); background: var(--nv-surface);
@@ -467,27 +465,27 @@ const pullBackNow = () => act(async () => {
 
 .history { border: 1px solid var(--nv-line); border-radius: var(--r-md);
            padding: var(--s-5); background: var(--nv-surface); }
-.history h5, .composer h5 { margin: 0 0 var(--s-3); font-size: 12px;
+.history h5, .composer h5 { margin: 0 0 var(--s-3); font-size: 13px;
                             letter-spacing: .5px; text-transform: uppercase;
                             color: var(--nv-text-muted); }
 .hnote { border-top: 1px solid var(--nv-line); padding: 10px 0; }
 .hnote:first-of-type { border-top: 0; padding-top: 0; }
-.hnote em { font-size: 11px; color: var(--nv-text-faint); font-style: normal;
+.hnote em { font-size: 13px; color: var(--nv-text-faint); font-style: normal;
             margin-left: 6px; }
-.hnote p { margin: 5px 0 0; font-size: 13px; line-height: 1.55;
+.hnote p { margin: 5px 0 0; font-size: 14px; line-height: 1.55;
            color: var(--nv-text); }
-.tag { font-size: 10px; padding: 2px 7px; border-radius: 10px;
+.tag { font-size: 13px; padding: 2px 7px; border-radius: 10px;
        background: var(--info-bg); color: var(--info); margin-right: 4px; }
 
 .composer { margin-top: var(--s-5); border: 1px solid var(--nv-line);
             border-radius: var(--r-md); padding: var(--s-5);
             background: var(--nv-surface); }
-.hint { margin: 0 0 12px; font-size: 13px; color: var(--nv-text-faint);
+.hint { margin: 0 0 12px; font-size: 14px; color: var(--nv-text-faint);
         line-height: 1.55; }
 .note-row { margin-bottom: 12px; }
 .row { display: flex; gap: 6px; margin-bottom: 6px; }
 .row input, .row select { padding: 8px; border: 1px solid var(--nv-line-strong);
-                          border-radius: var(--r-sm); font-size: 13px;
+                          border-radius: var(--r-sm); font-size: 14px;
                           font-family: inherit; background: var(--nv-surface);
                           color: var(--nv-text); }
 .row input { flex: 1; }
@@ -507,11 +505,11 @@ textarea { width: 100%; padding: 10px; border: 1px solid var(--nv-line-strong);
          background: var(--nv-surface); color: var(--nv-text);
          border-radius: var(--r-sm); cursor: pointer; font-family: inherit;
          font-size: 14px; }
-.ghost.sm { flex: none; padding: 8px 14px; font-size: 13px; }
+.ghost.sm { flex: none; padding: 8px 14px; font-size: 14px; }
 .primary { flex: 1; padding: 12px; border: 0; background: var(--nv-navy-2);
            color: #fff; border-radius: var(--r-sm); font-weight: 600;
            cursor: pointer; font-family: inherit; font-size: 14px; }
-.warn { flex: 1; padding: 12px; border: 0; background: var(--warn); color: #fff;
+button.warn { flex: 1; padding: 12px; border: 0; background: var(--warn); color: #fff;
         border-radius: var(--r-sm); font-weight: 600; cursor: pointer;
         font-family: inherit; font-size: 14px; }
 button:disabled { opacity: .55; cursor: not-allowed; }
@@ -530,12 +528,12 @@ button:disabled { opacity: .55; cursor: not-allowed; }
                    color: var(--nv-text-muted); }
 .pullback { background: transparent; border: 1px solid currentColor;
             color: inherit; padding: 8px 14px; border-radius: var(--r-sm);
-            font-size: 13px; cursor: pointer; white-space: nowrap;
+            font-size: 14px; cursor: pointer; white-space: nowrap;
             font-family: inherit; opacity: .75; }
 .pullback:hover { opacity: 1; }
 .pbacts { display: flex; gap: 8px; margin-top: var(--s-3); }
 .pbacts button { flex: 1; padding: 10px; border-radius: var(--r-sm);
-                 cursor: pointer; font-size: 13px; font-family: inherit; }
+                 cursor: pointer; font-size: 14px; font-family: inherit; }
 
 .err { color: var(--bad); font-size: 14px; margin-top: var(--s-4); }
 
@@ -554,9 +552,9 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .oscore { font-size: 28px; font-weight: 700; color: var(--bad); line-height: 1;
           font-variant-numeric: tabular-nums; }
 .verdict p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--bad); }
-.omodal label { display: block; font-size: 12px; letter-spacing: .04em;
+.omodal label { display: block; font-size: 13px; letter-spacing: .04em;
                 color: var(--nv-text-muted); margin-bottom: 6px; }
-.ohint { font-size: 13px; color: var(--nv-text-faint); margin: 8px 0 0;
+.ohint { font-size: 14px; color: var(--nv-text-faint); margin: 8px 0 0;
          line-height: 1.5; }
 .oerr { color: var(--bad); font-size: 14px; margin: var(--s-3) 0 0; }
 .oacts { display: flex; gap: 10px; margin-top: var(--s-5); }
