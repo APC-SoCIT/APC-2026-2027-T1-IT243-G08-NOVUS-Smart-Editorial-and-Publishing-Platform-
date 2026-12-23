@@ -90,6 +90,14 @@ def clean_fixes(raw, body):
     return out
 
 
+def finds(body, passage):
+    """Whether the passage is in the copy, across bold, links and quote styles."""
+    pattern = _pattern(passage)
+    text = " ".join(html.unescape(TAG.sub(" ", body or "")).split())
+    joined = " ".join(html.unescape(TAG.sub("", body or "")).split())
+    return bool(pattern and (pattern.search(text) or pattern.search(joined)))
+
+
 def by_hand(raw, kept, body):
     """Errors the model found that cannot be applied with one click, because
     the passage appears more than once or runs across bold or a link. They

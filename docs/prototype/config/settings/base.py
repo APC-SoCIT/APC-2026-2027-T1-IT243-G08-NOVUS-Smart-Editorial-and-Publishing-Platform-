@@ -210,6 +210,11 @@ AI_REWRITE_BELOW = int(os.environ.get("AI_REWRITE_BELOW", 40))
 # facing thirty line edits has a draft that needs rewriting, not fixing.
 AI_MAX_FIXES = int(os.environ.get("AI_MAX_FIXES", 8))
 
+# Follow-up on revision notes, and facts for a person to verify. Capped so the
+# lists stay short enough to act on and the answer inside its time limit.
+AI_MAX_NOTE_CHECKS = int(os.environ.get("AI_MAX_NOTE_CHECKS", 8))
+AI_MAX_FACTS = int(os.environ.get("AI_MAX_FACTS", 8))
+
 # UC-1.12: magazine design assets. Local storage in Phase 1; the container
 # diagram specifies Cloudflare R2 for production.
 MEDIA_URL = "media/"

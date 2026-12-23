@@ -14,7 +14,7 @@ class ArticleEvaluationSerializer(serializers.ModelSerializer):
         model = ArticleEvaluation
         fields = [
             "id", "article", "grammar_score", "readability_score", "overall_score",
-            "recommendation", "verdict", "summary", "suggestions", "fixes", "fix_summary", "accepted_history",
+            "recommendation", "verdict", "summary", "suggestions", "note_checks", "facts", "fixes", "fix_summary", "accepted_history",
             "ai_model", "is_overridden", "override_reason",
             "overridden_by", "overridden_by_name", "overridden_at", "created_at",
         ]

@@ -444,7 +444,7 @@ const back = () => router.push(['EDITOR', 'ADMIN'].includes(auth.role) ? '/edito
       </section>
 
       <EvaluationPanel v-if="evaluation" :evaluation="evaluation"
-                       :returned-by-ai="returnedByAi" :threshold="70" />
+                       :returned-by-ai="returnedByAi" :threshold="70" audience="writer" />
 
       <QuickFixes v-if="evaluation" :evaluation="evaluation" :busy="fixBusy"
                   :can-edit="canEdit" :error="fixError" @decide="decideFix" @apply-all="applyAllFixes" />
