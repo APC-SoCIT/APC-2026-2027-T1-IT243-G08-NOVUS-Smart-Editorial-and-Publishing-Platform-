@@ -41,7 +41,7 @@ const text = computed(() =>
          border: 1px solid transparent; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-.neutral { background: #f0f2f5; color: var(--nv-text-muted); border-color: #e4e7ec; }
+.neutral { background: var(--nv-bg); color: var(--nv-text-muted); border-color: var(--nv-line-strong); }
 .ok   { background: var(--ok-bg);   color: var(--ok);   border-color: var(--ok-line); }
 .warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
 .bad  { background: var(--bad-bg);  color: var(--bad);  border-color: var(--bad-line); }

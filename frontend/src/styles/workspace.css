@@ -1,0 +1,37 @@
+/*
+  NOVUS workspace, rules every staff page shares.
+
+  Everything is scoped to data-side="novus" (set in App.vue), so the BOSS
+  reader site is never affected. :where() keeps these rules weak on purpose:
+  a component's own style always wins.
+*/
+
+[data-side="novus"] {
+  --nv-scale: 1;
+  /* One screen height, corrected for the chosen text size. */
+  --nv-screen: calc(100vh / var(--nv-scale));
+  --nv-target: 44px;
+
+  /* The two smallest steps were 11px and 13px. */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.875rem;
+}
+[data-side="novus"] body { zoom: var(--nv-scale); }
+
+/* Comfortable to hit with a mouse, a finger or an unsteady hand. */
+:where([data-side="novus"]) :where(button, select, textarea,
+  input:not([type="checkbox"], [type="radio"], [type="color"])) {
+  min-height: var(--nv-target);
+}
+:where([data-side="novus"]) :where(input[type="checkbox"], input[type="radio"]) {
+  width: 20px; height: 20px;
+}
+
+/* Tab rows wrap onto a second line instead of splitting a label in two. */
+[data-side="novus"] .tabs { flex-wrap: wrap; }
+[data-side="novus"] .tabs button { white-space: nowrap; }
+
+/* A solid ring shows on white, on navy and in dark mode. */
+[data-side="novus"] :focus-visible {
+  outline: 3px solid var(--nv-accent); outline-offset: 2px; box-shadow: none;
+}
