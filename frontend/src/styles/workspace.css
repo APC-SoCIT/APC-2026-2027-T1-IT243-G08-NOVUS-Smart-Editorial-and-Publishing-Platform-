@@ -16,7 +16,7 @@
   --t-xs: 0.8125rem;
   --t-sm: 0.875rem;
 }
-[data-side="novus"] body { zoom: var(--nv-scale); }
+[data-side="novus"] body { zoom: var(--nv-scale); background: var(--nv-bg); }
 
 /* Comfortable to hit with a mouse, a finger or an unsteady hand. */
 :where([data-side="novus"]) :where(button, select, textarea,

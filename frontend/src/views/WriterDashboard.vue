@@ -196,7 +196,7 @@ const EMPTY = {
 
 <style scoped>
 .flash { display: flex; align-items: center; gap: var(--s-3);
-         background: var(--info-bg); border: 1px solid #cfe0f5;
+         background: var(--info-bg); border: 1px solid var(--info-line);
          border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
          margin-bottom: var(--s-4); font-size: 15px; color: var(--info); }
 .fx { margin-left: auto; background: none; border: 0; font-size: 22px;
@@ -206,7 +206,7 @@ const EMPTY = {
          background: var(--bad-bg); border: 1px solid var(--bad-line);
          border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
          margin-bottom: var(--s-5); font-size: 15px; color: var(--bad); }
-.alert span { color: #7a3a3a; }
+.alert span { color: var(--bad); }
 
 .toolbar { display: flex; align-items: center; gap: var(--s-4);
            margin-bottom: var(--s-5); flex-wrap: wrap; }

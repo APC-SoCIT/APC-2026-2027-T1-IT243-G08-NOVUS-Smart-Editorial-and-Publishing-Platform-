@@ -220,7 +220,7 @@ label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 700;
                font: inherit; font-size: 14.5px; color: var(--nv-text, #0F1A33);
                transition: border-color .15s, box-shadow .15s, background .15s; }
 .field input::placeholder { color: var(--nv-text-faint, #8A96AE); }
-.field input:focus { outline: none; border-color: #3D5BA9; background: var(--nv-surface, #fff);
+.field input:focus { outline: none; border-color: var(--nv-accent); background: var(--nv-surface, #fff);
                      box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
 .field.bad input { border-color: var(--bad, #B42318); }
 .show { position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
@@ -228,17 +228,17 @@ label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 700;
         border-radius: 6px; background: none; cursor: pointer;
         font: inherit; font-size: 14px; color: var(--nv-text-muted, #56627A); }
 .show:hover { background: var(--nv-line, #EEF1F6); }
-.show:focus-visible { outline: 2px solid #3D5BA9; outline-offset: 1px; }
+.show:focus-visible { outline: 2px solid var(--nv-accent); outline-offset: 1px; }
 .show svg { width: 17px; height: 17px; }
 .hint { margin: -10px 0 16px; font-size: 13px; color: var(--warn, #B26A00); }
 
 .submit { width: 100%; height: 48px; margin-top: 4px; border: 0; border-radius: 10px;
           display: flex; align-items: center; justify-content: center; gap: 10px;
-          background: #0F1A33; color: #fff; cursor: pointer;
+          background: var(--nv-navy-2); color: #fff; cursor: pointer;
           font: inherit; font-size: 15px; font-weight: 600;
           box-shadow: 0 8px 20px rgba(15, 26, 51, .18);
           transition: transform .12s, box-shadow .12s, background .12s; }
-.submit:hover:not(:disabled) { background: #16244A; box-shadow: 0 10px 24px rgba(15,26,51,.24); }
+.submit:hover:not(:disabled) { background: var(--nv-navy-3); box-shadow: 0 10px 24px rgba(15,26,51,.24); }
 .submit:active:not(:disabled) { transform: translateY(1px); }
 .submit:focus-visible { outline: 3px solid rgba(61, 91, 169, .45); outline-offset: 2px; }
 .submit:disabled { opacity: .6; cursor: not-allowed; }
@@ -251,17 +251,17 @@ label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 700;
 .notes li { display: flex; align-items: center; gap: 12px; font-size: 14px;
             color: var(--nv-text-muted, #3C4A66); }
 .tile { flex: 0 0 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
-        background: rgba(61, 91, 169, .1); color: #3D5BA9; }
+        background: var(--info-bg); color: var(--info); }
 .tile svg { width: 17px; height: 17px; }
-.notes li.warn .tile { background: rgba(178, 106, 0, .12); color: #B26A00; }
+.notes li.warn .tile { background: var(--warn-bg); color: var(--warn); }
 
 .ok { margin: 0 0 18px; padding: 10px 12px; border-radius: 8px; font-size: 14px;
-      background: #e8f6ee; color: #1c6b45; }
+      background: var(--ok-bg); color: var(--ok); }
 .forgot { margin: 8px 0 0; text-align: right; font-size: 14px; }
-.forgot a { color: #3D5BA9; font-weight: 600; text-decoration: none; }
+.forgot a { color: var(--info); font-weight: 600; text-decoration: none; }
 .forgot a:hover { text-decoration: underline; }
 .alt { margin: 26px 0 0; text-align: center; font-size: 14px; color: var(--nv-text-muted, #56627A); }
-.alt a { color: #3D5BA9; font-weight: 600; text-decoration: none; }
+.alt a { color: var(--info); font-weight: 600; text-decoration: none; }
 .alt a:hover { text-decoration: underline; }
 
 /* ---- small screens: the brand panel becomes a band above the form ------- */

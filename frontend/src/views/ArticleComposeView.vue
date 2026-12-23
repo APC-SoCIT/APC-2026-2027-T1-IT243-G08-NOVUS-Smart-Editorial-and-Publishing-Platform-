@@ -538,7 +538,7 @@ const back = () => router.push(['EDITOR', 'ADMIN'].includes(auth.role) ? '/edito
 .err { background: var(--bad-bg); border: 1px solid var(--bad-line);
        color: var(--bad); padding: 12px 16px; border-radius: var(--r-sm);
        font-size: 14px; margin: 0 0 var(--s-4); }
-.locked { background: var(--info-bg); border: 1px solid #cfe0f5; color: var(--info);
+.locked { background: var(--info-bg); border: 1px solid var(--info-line); color: var(--info);
           padding: 12px 16px; border-radius: var(--r-sm); font-size: 14px;
           margin-bottom: var(--s-4); }
 .brief { border-left: 3px solid var(--nv-accent); background: var(--nv-accent-soft);

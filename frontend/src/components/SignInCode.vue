@@ -136,11 +136,11 @@ input:focus { outline: none; }
 .staff label { color: var(--nv-text, #3C4A66); }
 .staff input { border: 1px solid var(--nv-line, #D5DBE7); background: var(--nv-bg, #F8FAFD);
                color: var(--nv-text, #0F1A33); }
-.staff input:focus { border-color: #3D5BA9; box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
-.staff .go { background: #0F1A33; color: #fff; }
-.staff .link { color: #3D5BA9; }
+.staff input:focus { border-color: var(--nv-accent); box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
+.staff .go { background: var(--nv-navy-2); color: #fff; }
+.staff .link { color: var(--info); }
 .staff .error { background: var(--bad-bg, #FDECEC); color: var(--bad, #B42318); }
-.staff .info { background: #e8f6ee; color: #1c6b45; }
+.staff .info { background: var(--ok-bg); color: var(--ok); }
 
 /* Reader magazine */
 .reader { color: var(--boss-text); }

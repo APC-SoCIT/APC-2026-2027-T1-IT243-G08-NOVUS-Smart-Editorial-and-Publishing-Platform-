@@ -85,6 +85,6 @@ async function copy(what) {
         border: 1px solid var(--nv-line); border-radius: 8px; padding: 26px; background: var(--nv-surface); }
 .body :deep(h2) { font-size: 22px; margin: 22px 0 10px; }
 .body :deep(p) { margin: 0 0 16px; }
-.body :deep(blockquote) { border-left: 3px solid #ddd; padding-left: 14px; color: var(--nv-text-muted); }
+.body :deep(blockquote) { border-left: 3px solid var(--nv-line-strong); padding-left: 14px; color: var(--nv-text-muted); }
 .note { margin-top: 20px; font-size: 13px; color: var(--nv-text-faint); }
 </style>

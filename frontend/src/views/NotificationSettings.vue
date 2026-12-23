@@ -149,7 +149,7 @@ h2 { font-size: 15px; margin: 0 0 4px; color: var(--nv-text); }
        font-size: 14px; color: var(--nv-text); }
 .row:first-of-type { border-top: 0; }
 input { width: 20px; height: 20px; cursor: pointer; flex-shrink: 0;
-        accent-color: var(--nv-navy-2); }
+        accent-color: var(--nv-accent); }
 input:disabled { cursor: not-allowed; }
 
 .err { background: var(--bad-bg); border: 1px solid var(--bad-line);

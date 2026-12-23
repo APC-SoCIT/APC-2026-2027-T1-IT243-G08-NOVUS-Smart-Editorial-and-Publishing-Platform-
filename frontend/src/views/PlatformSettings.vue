@@ -165,9 +165,9 @@ function doEnable() {
 </template>
 
 <style scoped>
-.err { background: var(--bad-bg); border: 1px solid #f0cfcf; color: var(--bad);
+.err { background: var(--bad-bg); border: 1px solid var(--bad-line); color: var(--bad);
        padding: 11px 14px; border-radius: 8px; font-size: 14px; margin: 0 0 16px; }
-.ok { background: #eef8f2; border: 1px solid #c9e6d4; color: var(--ok);
+.ok { background: var(--ok-bg); border: 1px solid var(--ok-line); color: var(--ok);
       padding: 11px 14px; border-radius: 8px; font-size: 14px; margin: 0 0 16px; }
 .card { background: var(--nv-surface); border: 1px solid var(--nv-line); border-radius: 9px;
         padding: 18px; margin-bottom: 16px; }
@@ -181,7 +181,7 @@ h4 { margin: 0 0 4px; font-size: 14px; }
 .off { color: var(--nv-text-muted); }
 .toggle { border: 1px solid var(--nv-line-strong); background: var(--nv-surface); border-radius: 7px;
           padding: 9px 16px; font-size: 14px; cursor: pointer; white-space: nowrap; }
-.toggle.active { background: #b5651d; border-color: #b5651d; color: #fff; }
+.toggle.active { background: var(--warn-solid); border-color: var(--warn-solid); color: #fff; }
 .toggle:disabled { opacity: .5; }
 label { display: block; font-size: 13px; color: var(--nv-text-muted); letter-spacing: .5px;
         margin-bottom: 14px; }
@@ -197,8 +197,8 @@ input:focus { outline: none; border-color: var(--nv-accent); }
 .colour span { font-size: 13px; color: var(--nv-text-muted); font-family: monospace; }
 .int { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px 12px;
        align-items: center; padding: 12px 0; border-top: 1px solid var(--nv-line); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: #d5dae0; }
-.dot.on { background: #2e9e63; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nv-line-strong); }
+.dot.on { background: var(--ok); }
 .idesc b { display: block; font-size: 14px; }
 .idesc em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
 .istate { font-size: 13px; padding: 3px 10px; border-radius: 10px;

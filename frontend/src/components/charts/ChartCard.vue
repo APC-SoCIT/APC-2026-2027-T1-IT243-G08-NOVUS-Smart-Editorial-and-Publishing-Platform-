@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import VueApexCharts from 'vue3-apexcharts'
+import { useThemeStore } from '../../stores/theme'
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -14,30 +15,39 @@ const props = defineProps({
   description: { type: String, default: '' },
 })
 
-const BASE = {
+/* ApexCharts draws with fixed colours, not CSS, so it is told which theme is
+   on. Pages name the light colour; its dark partner is looked up here. */
+const theme = useThemeStore()
+const DARK = {
+  '#4a7fb5': '#6ba3dd', '#1c6b45': '#4fb283', '#c95757': '#e07f7f', '#8a5a12': '#e0b25f',
+  '#9e2f2f': '#e88f8f', '#24365e': '#8ea6d8', '#9fb6d3': '#4d6a8f', '#9fc7ad': '#3f7d5c',
+}
+const base = (dark) => ({
   chart: {
     fontFamily: 'system-ui, -apple-system, sans-serif',
     toolbar: { show: false },
     animations: { easing: 'easeout', speed: 500 },
     background: 'transparent',
   },
+  theme: { mode: dark ? 'dark' : 'light' },
   colors: ['#4a7fb5', '#1c6b45', '#8a5a12', '#9e2f2f', '#24365e'],
-  grid: { borderColor: '#eaecef', strokeDashArray: 3 },
+  grid: { borderColor: dark ? '#39414f' : '#eaecef', strokeDashArray: 3 },
   dataLabels: { enabled: false },
   legend: {
     position: 'bottom',
     fontSize: '12px',
+    labels: { colors: dark ? '#e7eaef' : '#16202f' },
     markers: { width: 9, height: 9, radius: 3 },
     itemMargin: { horizontal: 10, vertical: 4 },
   },
-  tooltip: { theme: 'light', style: { fontSize: '12px' } },
+  tooltip: { theme: dark ? 'dark' : 'light', style: { fontSize: '12px' } },
   xaxis: {
-    labels: { style: { colors: '#8a939e', fontSize: '11px' } },
-    axisBorder: { color: '#eaecef' },
-    axisTicks: { color: '#eaecef' },
+    labels: { style: { colors: dark ? '#a4adbb' : '#616a76', fontSize: '12px' } },
+    axisBorder: { color: dark ? '#39414f' : '#eaecef' },
+    axisTicks: { color: dark ? '#39414f' : '#eaecef' },
   },
-  yaxis: { labels: { style: { colors: '#8a939e', fontSize: '11px' } } },
-}
+  yaxis: { labels: { style: { colors: dark ? '#a4adbb' : '#616a76', fontSize: '12px' } } },
+})
 
 function merge(a, b) {
   const out = { ...a }
@@ -49,7 +59,12 @@ function merge(a, b) {
   return out
 }
 
-const merged = computed(() => merge(BASE, props.options))
+const merged = computed(() => {
+  const dark = theme.resolved === 'dark'
+  const out = merge(base(dark), props.options)
+  if (dark) out.colors = out.colors.map((c) => DARK[c] || c)
+  return out
+})
 const hasData = computed(() =>
   props.series.some(s => (Array.isArray(s) ? s.length : (s.data || []).length)))
 </script>

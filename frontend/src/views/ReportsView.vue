@@ -452,12 +452,12 @@ const label = (s) => (s || '').replace(/_/g, ' ').toLowerCase()
 .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 20px;
             flex-wrap: wrap; }
 .tabs { display: flex; gap: 4px; flex: 1; }
-.tabs button { border: 1px solid #dde1e6; background: var(--nv-surface); border-radius: 7px;
+.tabs button { border: 1px solid var(--nv-line-strong); background: var(--nv-surface); border-radius: 7px;
                padding: 8px 14px; font-size: 14px; cursor: pointer; }
-.tabs button.on { background: var(--nv-navy-2); color: #fff; border-color: #1a2744; }
+.tabs button.on { background: var(--nv-navy-2); color: #fff; border-color: var(--nv-navy-2); }
 select, .csv { padding: 8px 12px; border: 1px solid var(--nv-line-strong); border-radius: 7px;
                font-size: 14px; background: var(--nv-surface); cursor: pointer; font-family: inherit; }
-.err { background: var(--bad-bg); border: 1px solid #f0cfcf; color: var(--bad);
+.err { background: var(--bad-bg); border: 1px solid var(--bad-line); color: var(--bad);
        padding: 11px 14px; border-radius: 8px; font-size: 14px; }
 .warnbox { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn);
            padding: 11px 14px; border-radius: 8px; font-size: 14px;
@@ -488,22 +488,22 @@ h4 { margin: 0 0 4px; font-size: 14px; }
 .bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
        height: 100%; }
 .col { flex: 1; width: 100%; display: flex; align-items: flex-end; }
-.fill { width: 100%; background: #4a7fb5; border-radius: 3px 3px 0 0; min-height: 2px; }
-.fill.under { background: #d99; }
+.fill { width: 100%; background: var(--nv-accent); border-radius: 3px 3px 0 0; min-height: 2px; }
+.fill.under { background: var(--bad); }
 .n { font-size: 13px; color: var(--nv-text-muted); }
 .lbl { font-size: 13px; color: var(--nv-text-faint); }
 .metric { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
 .metric span { width: 190px; font-size: 14px; color: var(--nv-text-muted); text-transform: capitalize; }
 .track { flex: 1; height: 7px; background: var(--nv-line); border-radius: 4px; overflow: hidden; }
-.track i { display: block; height: 100%; background: #4a7fb5; }
+.track i { display: block; height: 100%; background: var(--nv-accent); }
 .metric b { width: 40px; text-align: right; font-size: 14px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; justify-content: space-between; padding: 7px 0;
-           border-bottom: 1px solid #f2f4f6; font-size: 14px; text-transform: capitalize; }
+           border-bottom: 1px solid var(--nv-line); font-size: 14px; text-transform: capitalize; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 13px; letter-spacing: .7px; text-transform: uppercase;
      color: var(--nv-text-faint); padding: 8px 6px; border-bottom: 1px solid var(--nv-line); }
-td { padding: 9px 6px; border-bottom: 1px solid #f4f6f8; font-size: 14px; }
+td { padding: 9px 6px; border-bottom: 1px solid var(--nv-line); font-size: 14px; }
 td.c { text-align: center; }
 td.red { color: var(--bad); font-weight: 600; }
 </style>

@@ -186,12 +186,12 @@ h5 { margin: 0 0 4px; font-size: 14px; letter-spacing: .05em;
 .strip img { width: 108px; height: 78px; object-fit: cover;
              border-radius: var(--r-sm); border: 1px solid var(--nv-line); }
 .x { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px;
-     border-radius: 50%; background: var(--nv-text); color: #fff; border: 0;
+     border-radius: 50%; background: var(--nv-text); color: var(--nv-surface); border: 0;
      font-size: 15px; line-height: 1; cursor: pointer; }
 .x:hover { background: var(--bad); }
 .confirm { position: absolute; inset: 0; display: flex; flex-direction: column;
            gap: 3px; align-items: center; justify-content: center;
-           background: rgba(255,255,255,.96); border-radius: var(--r-sm); }
+           background: var(--nv-surface); border-radius: var(--r-sm); }
 .confirm button { border: 0; background: none; font-size: 13px; cursor: pointer;
                   padding: 2px 6px; font-family: inherit; }
 .confirm button:first-child { color: var(--bad); font-weight: 700; }

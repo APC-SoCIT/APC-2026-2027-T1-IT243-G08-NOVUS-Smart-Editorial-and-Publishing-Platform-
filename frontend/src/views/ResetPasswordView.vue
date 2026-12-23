@@ -137,7 +137,7 @@ input[type="password"], input[type="text"] {
   box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border-radius: 9px;
   border: 1px solid var(--nv-line, #d5dbe7); background: var(--nv-bg, #f8fafd);
   font: inherit; font-size: 14.5px; color: var(--nv-text, #0f1a33); }
-input:focus { outline: none; border-color: #3d5ba9; box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
+input:focus { outline: none; border-color: var(--nv-accent); box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
 input[aria-invalid="true"] { border-color: var(--bad, #b42318); }
 .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px;
          font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--nv-text-muted, #56627a); }

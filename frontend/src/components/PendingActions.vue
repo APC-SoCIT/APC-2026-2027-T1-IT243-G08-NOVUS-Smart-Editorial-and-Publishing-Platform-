@@ -100,7 +100,7 @@ const label = computed(() => {
 .count { background: var(--nv-navy-2); color: #fff; font-size: 13px; font-weight: 600;
          min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
          display: inline-flex; align-items: center; justify-content: center; }
-.count.late { background: #c0392b; }
+.count.late { background: var(--bad-solid); }
 .panel { position: absolute; right: 0; top: calc(100% + 6px); width: 340px; background: var(--nv-surface);
          border: 1px solid var(--nv-line); border-radius: 10px; z-index: 20;
          box-shadow: 0 8px 26px rgba(0,0,0,.10); overflow: hidden; }

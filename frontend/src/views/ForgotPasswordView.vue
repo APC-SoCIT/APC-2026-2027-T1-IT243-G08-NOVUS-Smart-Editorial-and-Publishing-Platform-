@@ -97,7 +97,7 @@ label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 700;
 input { box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border-radius: 9px;
         border: 1px solid var(--nv-line, #d5dbe7); background: var(--nv-bg, #f8fafd);
         font: inherit; font-size: 14.5px; color: var(--nv-text, #0f1a33); }
-input:focus { outline: none; border-color: #3d5ba9; box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
+input:focus { outline: none; border-color: var(--nv-accent); box-shadow: 0 0 0 4px rgba(61, 91, 169, .16); }
 input[aria-invalid="true"] { border-color: var(--bad, #b42318); }
 .primary { box-sizing: border-box; width: 100%; height: 46px; margin-top: 20px; border: 0; border-radius: 10px;
            background: var(--nv-navy-2); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
