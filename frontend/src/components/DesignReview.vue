@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import api from '../services/api'
 import { confirm } from '../composables/useConfirm'
+import PdfCard from './PdfCard.vue'
 
 const designs = ref([])
 const loading = ref(true)
@@ -86,10 +87,10 @@ const statusLabel = {
       <div class="top">
         <div class="meta">
           <span class="t">{{ d.issue_title || `Issue ${d.issue}` }} · {{ d.version }}</span>
-          <em>{{ d.designer_name }} · {{ d.file_name }}</em>
+          <em>{{ d.designer_name }}</em>
         </div>
-        <a :href="d.file" target="_blank" class="file">Open file</a>
       </div>
+      <PdfCard v-if="d.file" :design="d" class="pdf" />
 
       <p v-if="d.notes_to_editor" class="dnotes">
         <b>From the designer:</b> {{ d.notes_to_editor }}
@@ -120,10 +121,11 @@ const statusLabel = {
           <div class="meta">
             <span class="t">{{ d.issue_title || `Issue ${d.issue}` }} · {{ d.version }}</span>
             <em>{{ d.designer_name }}</em>
+            <span class="badge" :class="d.status.toLowerCase()">
+              {{ statusLabel[d.status] }}
+            </span>
           </div>
-          <span class="badge" :class="d.status.toLowerCase()">
-            {{ statusLabel[d.status] }}
-          </span>
+          <PdfCard v-if="d.file" :design="d" />
         </li>
       </ul>
     </template>
@@ -137,8 +139,7 @@ h3 { margin: 28px 0 10px; font-size: 15px; }
 .meta { display: flex; flex-direction: column; gap: 3px; }
 .t { font-weight: 600; font-size: 14px; }
 em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
-.file { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0;
-        font-size: 14px; font-weight: 600; color: var(--info); }
+.pdf { margin-top: 12px; }
 .dnotes { font-size: 14px; color: var(--nv-text-muted); margin: 12px 0 0; line-height: 1.55;
           border-left: 3px solid var(--nv-line-strong); padding-left: 10px; }
 .composer { margin-top: 12px; }
@@ -153,9 +154,9 @@ textarea { width: 100%; padding: 9px; border: 1px solid var(--nv-line-strong); b
         border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
 button:disabled { opacity: .55; }
 .settled { list-style: none; padding: 0; margin: 0; }
-.settled li { display: flex; justify-content: space-between; align-items: center;
+.settled li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
               border: 1px solid var(--nv-line); border-radius: 8px; padding: 11px 14px; margin-bottom: 7px; }
-.badge { font-size: 13px; padding: 4px 10px; border-radius: 12px; }
+.badge { align-self: flex-start; margin-top: 6px; font-size: 13px; padding: 4px 10px; border-radius: 12px; }
 .badge.approved { background: var(--ok-bg); color: var(--ok); }
 .badge.revision_requested { background: var(--warn-bg); color: var(--warn); }
 .empty { color: var(--nv-text-faint); font-size: 14px; }

@@ -5,6 +5,7 @@ import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
 import StaffLayout from '../components/StaffLayout.vue'
 import SlideOver from '../components/SlideOver.vue'
+import PdfCard from '../components/PdfCard.vue'
 import UiBadge from '../components/ui/UiBadge.vue'
 import UiEmpty from '../components/ui/UiEmpty.vue'
 import UiSkeleton from '../components/ui/UiSkeleton.vue'
@@ -245,15 +246,13 @@ const grouped = computed(() => {
         </template>
       </UiEmpty>
       <ul v-else class="rows">
-        <li v-for="d in current" :key="d.id" class="row">
+        <li v-for="d in current" :key="d.id" class="row layout">
           <div class="meta">
             <span class="t">{{ d.issue_title }} · {{ d.version }}</span>
-            <span class="sub">{{ d.file_name }}</span>
+            <UiBadge :status="d.status" />
             <p v-if="d.revision_notes" class="notes">{{ d.revision_notes }}</p>
           </div>
-          <UiBadge :status="d.status" />
-          <a v-if="d.file" :href="d.file" target="_blank" class="open"
-             :aria-label="`Open ${d.file_name}`">Open</a>
+          <PdfCard v-if="d.file" :design="d" />
         </li>
       </ul>
     </template>
@@ -300,7 +299,11 @@ const grouped = computed(() => {
       <input v-model="version" placeholder="v1.0" />
     </label>
 
-    <label>LAYOUT PDF
+    <template v-if="file">
+      <p class="flabel">LAYOUT PDF</p>
+      <PdfCard :file="file" removable class="chosen" @remove="file = null" />
+    </template>
+    <label v-else>LAYOUT PDF
       <input type="file" accept=".pdf" @change="pick" />
     </label>
     <p class="hint">
@@ -384,8 +387,11 @@ const grouped = computed(() => {
 
 .photos { font-size: 14px; color: var(--nv-text-muted); white-space: nowrap; }
 .go { color: var(--nv-text-faint); font-size: 18px; }
-.open { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px;
-        font-size: 14px; font-weight: 600; color: var(--info); }
+
+.layout { flex-wrap: wrap; align-items: flex-start; }
+.layout .meta { flex: 1 1 220px; }
+.flabel { font-size: 14px; color: var(--nv-text-muted); letter-spacing: .04em; margin: 0 0 6px; }
+.chosen { width: 100%; margin-bottom: 24px; }
 
 .glance { background: var(--nv-surface); border: 1px solid var(--nv-line);
           border-radius: var(--r-md); padding: var(--s-5); }

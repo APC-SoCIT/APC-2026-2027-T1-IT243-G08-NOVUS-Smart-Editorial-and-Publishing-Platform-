@@ -1,11 +1,13 @@
 <script setup>
-import { ref, onMounted, computed, nextTick } from 'vue'
+import { ref, onMounted, computed, nextTick, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import BossShell from '../components/BossShell.vue'
-import FlipbookReader from '../components/FlipbookReader.vue'
 import { useIntro, useReveal } from '../composables/useReveal'
 import { useAuthStore } from '../stores/auth'
+
+// Loaded when an edition is opened, so other pages do not carry the PDF engine.
+const FlipbookReader = defineAsyncComponent(() => import('../components/FlipbookReader.vue'))
 
 const route = useRoute()
 const auth = useAuthStore()

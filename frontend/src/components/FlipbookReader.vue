@@ -1,17 +1,20 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import * as pdfjsLib from 'pdfjs-dist'
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
+import { getDocument } from '../services/pdf'
 
 const props = defineProps({
-  src: { type: String, required: true },
+  src: { type: String, default: '' },
+  // A PDF still on this computer, shown before it is uploaded.
+  file: { type: Object, default: null },
   title: { type: String, default: '' },
 })
 const emit = defineEmits(['close'])
 
 const canvas = ref(null)
+const root = ref(null)
+const closeBtn = ref(null)
+const progress = ref(0)
+let opener = null
 // Not a ref: pdf.js documents use private class fields, and Vue's Proxy
 // wrapper is not an instance of the class, so reading them throws. Nothing
 // in the template depends on the document itself — only on pages and page,
@@ -49,24 +52,31 @@ function setFlip(v) {
 }
 
 let renderTask = null
+let renderNo = 0
 
 async function render() {
   if (!doc || !canvas.value) return
   renderTask?.cancel?.()
 
+  // Pages turned quickly overlap. Only the latest request may draw, because
+  // pdf.js refuses two renders on one canvas.
+  const mine = ++renderNo
   const p = await doc.getPage(page.value)
+  await renderTask?.promise.catch(() => {})
   const el = canvas.value
+  if (mine !== renderNo || !el) return
   const ctx = el.getContext('2d')
 
   // Fit the page to the viewport, then apply the reader's zoom on top.
   const base = p.getViewport({ scale: 1 })
   const stage = el.closest('.stage')
-  const availH = (stage?.clientHeight || window.innerHeight) - 48
-  const availW = (stage?.clientWidth || window.innerWidth) - 140
+  const availH = (stage?.clientHeight || window.innerHeight) - 40
+  const availW = (stage?.clientWidth || window.innerWidth) - 40
   // Fit to whichever dimension binds first, so a portrait page fills the
   // height and a landscape spread fills the width.
   const fit = Math.min(availH / base.height, availW / base.width)
-  const dpr = window.devicePixelRatio || 1
+  // Staff can enlarge the whole workspace, which would blur the page.
+  const dpr = (window.devicePixelRatio || 1) * (el.currentCSSZoom || 1)
   const viewport = p.getViewport({ scale: fit * zoom.value })
 
   el.width = viewport.width * dpr
@@ -91,24 +101,42 @@ async function turn(dir) {
   setTimeout(() => (turning.value = null), ms)
 }
 
+function setZoom(z) { zoom.value = Math.round(Math.min(2.6, Math.max(.6, z)) * 10) / 10 }
+
 function onKey(e) {
+  if (e.key === 'Tab') {
+    const f = [...(root.value?.querySelectorAll('button:not([disabled]), a[href], input') || [])]
+      .filter(x => x.offsetParent)
+    const first = f[0], last = f[f.length - 1]
+    if (!f.includes(document.activeElement)) { e.preventDefault(); first?.focus() }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    return
+  }
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1) }
   if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   { e.preventDefault(); turn(-1) }
   if (e.key === 'Home') { page.value = 1; render() }
   if (e.key === 'End')  { page.value = pages.value; render() }
   if (e.key === 'Escape') emit('close')
-  if (e.key === '+' || e.key === '=') { zoom.value = Math.min(2.5, zoom.value + .2); render() }
-  if (e.key === '-') { zoom.value = Math.max(.6, zoom.value - .2); render() }
+  if (e.key === '+' || e.key === '=') setZoom(zoom.value + .2)
+  if (e.key === '-') setZoom(zoom.value - .2)
 }
 
 onMounted(async () => {
+  opener = document.activeElement
+  closeBtn.value?.focus()
   document.addEventListener('keydown', onKey)
   window.addEventListener('resize', render)
   try {
     // Newer pdf.js builds expect an options object rather than a bare string;
     // passing the URL positionally silently produces 'expected either data,
     // range, or url parameter'.
-    doc = await pdfjsLib.getDocument({ url: props.src }).promise
+    const task = getDocument(props.file
+      ? { data: await props.file.arrayBuffer() } : { url: props.src })
+    task.onProgress = ({ loaded, total }) => {
+      if (total) progress.value = Math.min(100, Math.round(loaded / total * 100))
+    }
+    doc = await task.promise
     pages.value = doc.numPages
     loading.value = false
     await nextTick()
@@ -118,7 +146,7 @@ onMounted(async () => {
     // loading error all reached the same generic message, which made every
     // one of them look identical from the outside.
     console.error('Flipbook failed to open:', e)
-    error.value = 'This edition could not be opened in the reader.'
+    error.value = 'This PDF could not be opened here.'
     loading.value = false
   }
 })
@@ -128,20 +156,22 @@ onUnmounted(() => {
   window.removeEventListener('resize', render)
   renderTask?.cancel?.()
   doc?.destroy?.()
+  opener?.focus?.()
 })
 
 watch(zoom, render)
 </script>
 
 <template>
-  <div class="reader" role="dialog" aria-modal="true" :aria-label="`Reading ${title}`">
+  <teleport to="body">
+  <div ref="root" class="reader" role="dialog" aria-modal="true" :aria-label="`Reading ${title}`">
     <header>
       <span class="ttl">{{ title }}</span>
 
       <div class="tools">
-        <button @click="zoom = Math.max(.6, zoom - .2)" aria-label="Zoom out">−</button>
+        <button @click="setZoom(zoom - .2)" aria-label="Zoom out">−</button>
         <span class="zoom">{{ Math.round(zoom * 100) }}%</span>
-        <button @click="zoom = Math.min(2.5, zoom + .2)" aria-label="Zoom in">+</button>
+        <button @click="setZoom(zoom + .2)" aria-label="Zoom in">+</button>
         <div class="setwrap">
           <button class="cog" :aria-expanded="settingsOpen"
                   aria-label="Reading settings"
@@ -158,69 +188,76 @@ watch(zoom, render)
           </div>
         </div>
 
-        <a :href="src" download class="dl">Download</a>
-        <button class="close" @click="emit('close')" aria-label="Close reader">×</button>
+        <a v-if="src" :href="src" download target="_blank" rel="noopener" class="dl">Download</a>
+        <button ref="closeBtn" class="close" @click="emit('close')"><span aria-hidden="true">×</span> Close</button>
       </div>
     </header>
 
     <div class="stage">
-      <p v-if="loading" class="state" role="status">Opening the edition…</p>
-      <p v-else-if="error" class="state">{{ error }}</p>
+      <p v-if="loading" class="state" role="status">Opening the PDF… <template v-if="progress && progress < 100">{{ progress }}%</template></p>
+      <p v-else-if="error" class="state" role="alert">{{ error }}
+        <a v-if="src" :href="src" target="_blank" rel="noopener">Open it in a new tab instead</a></p>
 
       <template v-else>
-        <button class="nav prev" :disabled="page <= 1"
-                aria-label="Previous page" @click="turn(-1)">‹</button>
-
         <div class="sheet" :class="[turning, `flip-${flipStyle}`]">
           <canvas ref="canvas" :aria-label="`Page ${page} of ${pages}`"></canvas>
         </div>
-
-        <button class="nav next" :disabled="page >= pages"
-                aria-label="Next page" @click="turn(1)">›</button>
       </template>
     </div>
 
     <footer v-if="!loading && !error">
+      <button class="nav" :disabled="page <= 1" @click="turn(-1)">
+        <span aria-hidden="true">‹</span> Previous</button>
       <input type="range" min="1" :max="pages" v-model.number="page"
              aria-label="Jump to page" @input="render" />
       <span class="count" role="status" aria-live="polite">
         Page {{ page }} of {{ pages }}
       </span>
-      <span class="hint">Use ← → to turn pages</span>
+      <button class="nav" :disabled="page >= pages" @click="turn(1)">
+        Next <span aria-hidden="true">›</span></button>
     </footer>
   </div>
+  </teleport>
 </template>
 
 <style scoped>
-.reader { position: fixed; inset: 0; z-index: 100; background: #0a0a0a;
+/* Always dark, whatever theme the page behind it uses. */
+.reader { --boss-surface: #121110; --boss-surface-2: #1a1817; --boss-line: #4a4541;
+          --boss-gold: #d4a437; --boss-gold-deep: #9a7626;
+          --boss-text: #f5f3f0; --boss-text-muted: #c4beb6; --boss-text-faint: #a8a29a;
+          position: fixed; inset: 0; z-index: 100; background: #0a0a0a;
           display: flex; flex-direction: column; font-family: var(--font-ui); }
 
 header { display: flex; align-items: center; gap: var(--s-4);
          padding: var(--s-3) var(--s-5); border-bottom: 1px solid var(--boss-line); }
-.ttl { flex: 1; font-family: var(--font-serif); font-size: var(--t-md);
+.ttl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-serif); font-size: var(--t-md);
        color: var(--boss-text); }
 .tools { display: flex; align-items: center; gap: var(--s-2); }
 .tools button { background: transparent; border: 1px solid var(--boss-line);
-                color: var(--boss-text-muted); width: 32px; height: 32px;
+                color: var(--boss-text-muted); width: 44px; height: 44px;
                 border-radius: var(--r-sm); font-size: 17px; cursor: pointer;
                 transition: all var(--dur-fast) var(--ease-out); }
 .tools button:hover { border-color: var(--boss-gold); color: var(--boss-gold); }
-.zoom { font-size: var(--t-xs); color: var(--boss-text-faint); width: 44px;
+.zoom { font-size: 14px; color: var(--boss-text-muted); width: 44px;
         text-align: center; font-variant-numeric: tabular-nums; }
-.dl { font-size: var(--t-xs); letter-spacing: var(--track-caps);
-      text-transform: uppercase; color: var(--boss-gold);
-      border: 1px solid var(--boss-gold-deep); padding: 8px var(--s-4);
+.dl { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--boss-gold);
+      border: 1px solid var(--boss-gold-deep); padding: 0 var(--s-4);
       border-radius: var(--r-sm); margin-left: var(--s-2); }
 .dl:hover { background: var(--boss-gold); color: #0a0a0a; }
-.close { margin-left: var(--s-2); font-size: 22px !important; }
+.tools .close { margin-left: var(--s-2); width: auto; padding: 0 14px; font-size: 15px;
+                font-weight: 600; color: var(--boss-text); white-space: nowrap; }
+.close span { font-size: 20px; }
+.reader :focus-visible { outline: 3px solid var(--boss-gold); outline-offset: 2px; }
 
-.stage { flex: 1; display: flex; align-items: center; justify-content: center;
-         gap: var(--s-5); padding: var(--s-4); min-height: 0; }
-.state { color: var(--boss-text-muted); }
+.stage { flex: 1; display: flex; overflow: auto; padding: var(--s-4); min-height: 0; }
+.state { margin: auto; color: var(--boss-text-muted); font-size: 16px; text-align: center; }
+.state a { display: block; margin-top: var(--s-3); color: var(--boss-gold); }
 
 /* The page lifts and tilts fractionally as it turns — enough to read as a
    page turn without the parody of a full 3D flip. */
-.sheet { box-shadow: 0 24px 70px rgba(0,0,0,.75); background: #fff;
+/* Auto margins centre the page yet still let a zoomed one scroll to every
+   edge, which centring with flex alignment does not. */
+.sheet { margin: auto; flex-shrink: 0; box-shadow: 0 24px 70px rgba(0,0,0,.75); background: #fff;
          border-radius: 2px;
          transform-origin: center left;
          transition: transform var(--dur-base) var(--ease-out),
@@ -260,7 +297,7 @@ header { display: flex; align-items: center; gap: var(--s-4);
 
 .setwrap { position: relative; }
 .cog { background: transparent; border: 1px solid var(--boss-line);
-       color: var(--boss-text-muted); width: 32px; height: 32px;
+       color: var(--boss-text-muted); width: 44px; height: 44px;
        border-radius: var(--r-sm); font-size: 13px; font-weight: 600;
        cursor: pointer; font-family: var(--font-serif); }
 .cog:hover { border-color: var(--boss-gold); color: var(--boss-gold); }
@@ -283,24 +320,29 @@ header { display: flex; align-items: center; gap: var(--s-4);
 
 canvas { display: block; }
 
-.nav { background: transparent; border: 1px solid var(--boss-line);
-       color: var(--boss-text-muted); width: 46px; height: 76px;
-       border-radius: var(--r-sm); font-size: 28px; cursor: pointer;
+.nav { background: transparent; border: 1px solid var(--boss-line); white-space: nowrap;
+       color: var(--boss-text); min-height: 48px; padding: 0 18px;
+       border-radius: var(--r-sm); font-size: 15px; font-weight: 600; cursor: pointer;
        flex-shrink: 0; transition: all var(--dur-fast) var(--ease-out); }
 .nav:hover:not(:disabled) { border-color: var(--boss-gold); color: var(--boss-gold); }
-.nav:disabled { opacity: .25; cursor: not-allowed; }
+.nav:disabled { opacity: .25; cursor: default; }
 
 footer { display: flex; align-items: center; gap: var(--s-5);
-         padding: var(--s-4) var(--s-7); border-top: 1px solid var(--boss-line); }
-input[type=range] { flex: 1; accent-color: var(--boss-gold); }
+         padding: var(--s-3) var(--s-5); border-top: 1px solid var(--boss-line); }
+input[type=range] { flex: 1; min-width: 0; height: 44px; accent-color: var(--boss-gold); }
 .count { font-size: var(--t-sm); color: var(--boss-text); white-space: nowrap;
          font-variant-numeric: tabular-nums; }
-.hint { font-size: var(--t-xs); color: var(--boss-text-faint); white-space: nowrap; }
 
 @media (max-width: 700px) {
-  .nav { display: none; }
-  .hint { display: none; }
-  header { padding: var(--s-3); }
-  .ttl { font-size: var(--t-sm); }
+  header { padding: var(--s-2) var(--s-3); flex-wrap: wrap; gap: var(--s-2); }
+  .ttl { flex-basis: 100%; font-size: 15px; }
+  .tools { width: 100%; }
+  .tools .zoom { display: none; }
+  .tools .dl { padding: 0 10px; margin-left: 0; }
+  .tools .close { margin-left: auto; }
+  .setwrap { display: none; }
+  .nav { padding: 0 10px; }
+  footer { padding: var(--s-2) var(--s-3); gap: var(--s-2); justify-content: space-between; }
+  footer input[type=range] { display: none; }
 }
 </style>
