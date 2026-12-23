@@ -90,6 +90,11 @@ const statusLabel = {
           <em>{{ d.designer_name }}</em>
         </div>
       </div>
+      <p v-if="d.recheck_reason" class="again">
+        <b>You approved this before, but the articles have changed.</b>
+        {{ d.recheck_reason }} Check that the PDF still matches, then approve it
+        again or ask for a new version.
+      </p>
       <PdfCard v-if="d.file" :design="d" class="pdf" />
 
       <p v-if="d.notes_to_editor" class="dnotes">
@@ -140,6 +145,10 @@ h3 { margin: 28px 0 10px; font-size: 15px; }
 .t { font-weight: 600; font-size: 14px; }
 em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
 .pdf { margin-top: 12px; }
+.again { margin: 12px 0 0; padding: 12px 14px; font-size: 14px; line-height: 1.6;
+         color: var(--nv-text); background: var(--warn-bg); border: 1px solid var(--warn-line);
+         border-radius: 8px; }
+.again b { display: block; color: var(--warn); }
 .dnotes { font-size: 14px; color: var(--nv-text-muted); margin: 12px 0 0; line-height: 1.55;
           border-left: 3px solid var(--nv-line-strong); padding-left: 10px; }
 .composer { margin-top: 12px; }

@@ -48,6 +48,13 @@ class Issue(TimeStampedModel):
     reopen_reason = models.CharField(max_length=255, blank=True)
 
     scheduled_for = models.DateTimeField(null=True, blank=True)
+    # Recorded as the publisher of a release nobody was present for.
+    scheduled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name="issues_scheduled",
+    )
     published_at = models.DateTimeField(null=True, blank=True)
 
     created_by = models.ForeignKey(
@@ -68,6 +75,14 @@ class Issue(TimeStampedModel):
     def __str__(self):
         return f"Issue #{self.number} — {self.title}"
 
+    @classmethod
+    def current(cls):
+        """The issue on the newsstand: the latest one published. It stays
+        there until a newer one replaces it (UC-2.7 E1)."""
+        return (cls.objects.filter(status=cls.Status.PUBLISHED)
+                .order_by(models.F("published_at").desc(nulls_last=True), "-number")
+                .first())
+
     # --- readiness (drives the Publisher pipeline view and blocks publishing) ---
 
     @property
@@ -85,6 +100,14 @@ class Issue(TimeStampedModel):
     def approved_design(self):
         from apps.design.models import MagazineDesign
         return self.designs.filter(status=MagazineDesign.Status.APPROVED).first()
+
+    @property
+    def layout_to_recheck(self):
+        """A layout that was approved, then sent back to the editor because
+        the articles changed under it."""
+        from apps.design.models import MagazineDesign
+        return (self.designs.filter(status=MagazineDesign.Status.PENDING_REVIEW)
+                .exclude(recheck_reason="").first())
 
     @property
     def is_ready(self):
@@ -129,11 +152,21 @@ class Issue(TimeStampedModel):
         """True when subscribers can download the print-style PDF."""
         return self.approved_design is not None
 
+    def unschedule(self):
+        """Back to closed, with no release time."""
+        self.status = self.Status.COMPILED
+        self.scheduled_for = None
+        self.scheduled_by = None
+        self.save(update_fields=["status", "scheduled_for", "scheduled_by", "updated_at"])
+
     def blocking_reasons(self):
         """Human-readable reasons publication is blocked (UC-2.5 E1), so the
         Publisher sees what to chase rather than a disabled button."""
         reasons = []
-        if self.approved_design is None:
+        recheck = self.layout_to_recheck
+        if self.approved_design is None and recheck:
+            reasons.append(f"The layout must be approved again. {recheck.recheck_reason}")
+        elif self.approved_design is None:
             reasons.append("No approved layout. The designer must submit the "
                            "edition and an editor must approve it.")
         if self.total_articles == 0:

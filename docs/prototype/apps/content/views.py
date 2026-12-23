@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.editorial.models import Article
+from apps.publishing.services import release_due_issues
 
 from .serializers import (
     PublicArticleDetailSerializer,
@@ -24,7 +25,11 @@ class PublicArticleListView(generics.ListAPIView):
 
     serializer_class = PublicArticleListSerializer
     permission_classes = [permissions.AllowAny]
+
     def get_queryset(self):
+        # A scheduled issue goes live for the first visitor after its time,
+        # even if the timer that normally releases it has stopped.
+        release_due_issues()
         qs = Article.objects.filter(status=Article.Status.PUBLISHED).order_by("-published_at")
         category = self.request.query_params.get("category")
         if category:
@@ -47,6 +52,7 @@ class PublicIssueListView(generics.ListAPIView):
 
     def get_queryset(self):
         from apps.issues.models import Issue
+        release_due_issues()
         return Issue.objects.filter(
             status__in=[Issue.Status.PUBLISHED, Issue.Status.ARCHIVED]
         ).order_by("-number")

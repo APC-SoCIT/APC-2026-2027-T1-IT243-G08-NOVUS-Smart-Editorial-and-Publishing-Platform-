@@ -14,6 +14,46 @@ from .models import MagazineDesign
 from .serializers import DesignRevisionSerializer, MagazineDesignSerializer
 
 
+def upload_refusal(issue):
+    """Why this issue cannot take a new layout now, or None. Checked when an
+    upload starts and again when it finishes, since much can change while a
+    large file is on its way."""
+    from apps.issues.models import Issue
+
+    if issue.status in (Issue.Status.PUBLISHED, Issue.Status.ARCHIVED):
+        return Response(
+            {"detail": f"Issue #{issue.number} has already been published. "
+                       f"Its edition is settled."},
+            status=status.HTTP_409_CONFLICT)
+
+    # One version under review at a time. Without this a designer can stack
+    # versions the editor has not yet seen, which leaves several editions for
+    # one issue in the review queue and no way to tell which one is meant.
+    # A layout only back for a second look does not count: a new version is
+    # the natural answer to its articles having changed.
+    pending = MagazineDesign.objects.filter(
+        issue=issue, status=MagazineDesign.Status.PENDING_REVIEW, recheck_reason="",
+    ).first()
+    if pending:
+        return Response(
+            {"detail": f"Version {pending.version} is already with the "
+                       f"editor for this issue. Wait for their response "
+                       f"before submitting another."},
+            status=status.HTTP_409_CONFLICT)
+    return None
+
+
+def supersede_open(design):
+    """A new version replaces any earlier one still open for its issue, so
+    the editor only ever reviews the current layout (UC-1.15)."""
+    (MagazineDesign.objects
+        .filter(issue=design.issue)
+        .exclude(pk=design.pk)
+        .filter(status__in=[MagazineDesign.Status.PENDING_REVIEW,
+                            MagazineDesign.Status.REVISION_REQUESTED])
+        .update(status=MagazineDesign.Status.SUPERSEDED, recheck_reason=""))
+
+
 class UploadPresignView(APIView):
     """Issue a signed instruction permitting one direct upload.
 
@@ -43,25 +83,9 @@ class UploadPresignView(APIView):
         if not version:
             return Response({"detail": "A version label is required."}, status=400)
 
-        if issue.status in (Issue.Status.PUBLISHED, Issue.Status.ARCHIVED):
-            return Response(
-                {"detail": f"Issue #{issue.number} has already been published. "
-                           f"Its edition is settled."},
-                status=status.HTTP_409_CONFLICT)
-
-        # One version under review at a time. Without this a designer can
-        # stack versions the editor has not yet seen, which leaves several
-        # editions for one issue in the review queue and no way to tell which
-        # one the designer means.
-        pending = MagazineDesign.objects.filter(
-            issue=issue, status=MagazineDesign.Status.PENDING_REVIEW
-        ).first()
-        if pending:
-            return Response(
-                {"detail": f"Version {pending.version} is already with the "
-                           f"editor for this issue. Wait for their response "
-                           f"before submitting another."},
-                status=status.HTTP_409_CONFLICT)
+        refusal = upload_refusal(issue)
+        if refusal:
+            return refusal
         if MagazineDesign.objects.filter(issue=issue, version=version).exists():
             return Response(
                 {"detail": f"Version {version} already exists for this issue."},
@@ -103,6 +127,10 @@ class UploadCompleteView(APIView):
         except (Issue.DoesNotExist, TypeError, ValueError):
             return Response({"detail": "Issue not found."}, status=404)
 
+        refusal = upload_refusal(issue)
+        if refusal:
+            return refusal
+
         try:
             size = confirm(key, expected_type="application/pdf")
         except UploadError as e:
@@ -120,6 +148,7 @@ class UploadCompleteView(APIView):
         if cover:
             design.cover_image = cover
         design.save()
+        supersede_open(design)
 
         notify_many(
             User.objects.filter(role=User.Role.EDITOR, is_active=True),
@@ -156,15 +185,8 @@ class MagazineDesignViewSet(viewsets.ModelViewSet):
         return [role_permission("EDITOR", "PUBLISHER", "GRAPHIC_DESIGNER")()]
 
     def perform_create(self, serializer):
-        """A new version supersedes any earlier open version for the same
-        issue, so the Editor only ever reviews the current layout (UC-1.15)."""
         design = serializer.save()
-        (MagazineDesign.objects
-            .filter(issue=design.issue)
-            .exclude(pk=design.pk)
-            .filter(status__in=[MagazineDesign.Status.PENDING_REVIEW,
-                                MagazineDesign.Status.REVISION_REQUESTED])
-            .update(status=MagazineDesign.Status.SUPERSEDED))
+        supersede_open(design)
 
         from apps.accounts.models import User
         notify_many(User.objects.filter(role=User.Role.EDITOR, is_active=True),
@@ -181,6 +203,13 @@ class MagazineDesignViewSet(viewsets.ModelViewSet):
                 {"detail": f"Cannot approve a design in status {design.status}."},
                 status=status.HTTP_409_CONFLICT,
             )
+        from apps.issues.models import Issue
+        if design.issue.status in (Issue.Status.PUBLISHED, Issue.Status.ARCHIVED):
+            return Response(
+                {"detail": f"Issue #{design.issue.number} has already been "
+                           f"published. Its edition is settled."},
+                status=status.HTTP_409_CONFLICT)
+
         # An issue has one edition. Approving this version settles the
         # question, so every other version for the issue becomes history —
         # not only previously approved ones, but anything still pending or
@@ -193,9 +222,11 @@ class MagazineDesignViewSet(viewsets.ModelViewSet):
         ).update(status=MagazineDesign.Status.SUPERSEDED)
 
         design.status = MagazineDesign.Status.APPROVED
+        design.recheck_reason = ""
         design.reviewed_by = request.user
         design.reviewed_at = timezone.now()
-        design.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
+        design.save(update_fields=["status", "recheck_reason", "reviewed_by",
+                                   "reviewed_at", "updated_at"])
         notify(design.designer, Notification.Kind.DESIGN_APPROVED,
                f"Your layout {design.version} for {design.issue} was approved.",
                "/designer")
@@ -214,10 +245,11 @@ class MagazineDesignViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         design.status = MagazineDesign.Status.REVISION_REQUESTED
+        design.recheck_reason = ""
         design.revision_notes = serializer.validated_data["notes"]
         design.reviewed_by = request.user
         design.reviewed_at = timezone.now()
-        design.save(update_fields=["status", "revision_notes", "reviewed_by",
+        design.save(update_fields=["status", "recheck_reason", "revision_notes", "reviewed_by",
                                    "reviewed_at", "updated_at"])
         notify(design.designer, Notification.Kind.DESIGN_REVISION,
                f"Revisions requested on {design.version} for {design.issue}.",

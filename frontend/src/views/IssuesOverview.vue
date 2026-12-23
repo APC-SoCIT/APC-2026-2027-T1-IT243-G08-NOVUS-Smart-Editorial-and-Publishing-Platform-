@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import { longDateTime } from '../composables/useDates'
 import StaffLayout from '../components/StaffLayout.vue'
 import UiEmpty from '../components/ui/UiEmpty.vue'
 import UiSkeleton from '../components/ui/UiSkeleton.vue'
@@ -93,10 +94,14 @@ const daysAway = (d) => {
             </div>
 
             <div class="state">
-              <span v-if="i.target_release_date" class="target">
+              <span v-if="i.scheduled_for" class="target">
+                Goes live {{ longDateTime(i.scheduled_for) }}
+              </span>
+              <span v-else-if="i.target_release_date" class="target">
                 {{ daysAway(i.target_release_date) }}
               </span>
-              <UiBadge :tone="i.is_ready ? 'ok' : 'neutral'">
+              <UiBadge v-if="i.status === 'SCHEDULED'" tone="info">Scheduled</UiBadge>
+              <UiBadge v-else :tone="i.is_ready ? 'ok' : 'neutral'">
                 {{ i.is_ready ? 'Ready' : 'In preparation' }}
               </UiBadge>
               <span class="chev" aria-hidden="true">

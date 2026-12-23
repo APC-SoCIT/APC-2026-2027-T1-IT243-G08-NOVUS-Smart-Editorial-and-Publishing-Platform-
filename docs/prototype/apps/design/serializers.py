@@ -42,11 +42,12 @@ class MagazineDesignSerializer(serializers.ModelSerializer):
             "id", "issue", "issue_title", "version", "file", "file_name",
             "cover_image", "designer", "designer_name", "notes_to_editor", "status",
             "reviewed_by", "reviewer_name", "reviewed_at", "revision_notes",
-            "created_at",
+            "recheck_reason", "created_at",
         ]
         read_only_fields = [
             "id", "designer", "designer_name", "status", "reviewed_by",
-            "reviewer_name", "reviewed_at", "revision_notes", "created_at",
+            "reviewer_name", "reviewed_at", "revision_notes", "recheck_reason",
+            "created_at",
         ]
 
     def get_reviewer_name(self, obj):
