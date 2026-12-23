@@ -31,7 +31,9 @@ onUnmounted(() => clearInterval(timer))
 function onInput(e) {
   code.value = e.target.value.replace(/\D/g, '').slice(0, 6)
   e.target.value = code.value
-  if (code.value.length === 6) verify()
+  error.value = ''
+  // Nothing is sent until the person confirms, with the button or Enter: a
+  // mistyped last digit would otherwise use up one of their five tries.
 }
 
 async function verify() {
@@ -86,7 +88,7 @@ async function resend() {
     <template v-if="!dead">
       <label for="signin-code">Sign-in code</label>
       <input id="signin-code" ref="input" :value="code" type="text" inputmode="numeric"
-             autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••"
+             autocomplete="one-time-code" pattern="[0-9]*" placeholder="••••••"
              :aria-describedby="error ? 'code-error' : undefined" :disabled="busy"
              @input="onInput" @keyup.enter="verify" />
 
