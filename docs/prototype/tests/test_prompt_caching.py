@@ -1,5 +1,5 @@
 """The evaluation instructions are sent as a cached system block, long enough
-to be cached by Haiku 5.5 (1,024-token minimum), while the article itself stays
+to be cached by Haiku 5.5 (512-token minimum), while the article itself stays
 outside the cached prefix."""
 import json
 
@@ -43,8 +43,8 @@ def test_instructions_are_a_cached_system_block(settings, monkeypatch):
     # The article is not part of the cached prefix.
     assert "The body of the piece." not in system[-1]["text"]
     assert "The body of the piece." in CapturingClient.sent["messages"][0]["content"]
-    # Over Haiku 5.5's 1,024-token minimum (at most about 5 characters a token).
-    assert len(services.EVAL_SYSTEM_PROMPT) / 5 > 1024
+    # Well over Haiku 5.5's 512-token minimum (at most about 5 characters a token).
+    assert len(services.EVAL_SYSTEM_PROMPT) / 5 > 512
     assert result["overall_score"] == 89
 
 
@@ -71,3 +71,16 @@ def test_the_answer_is_read_from_the_text_block_whatever_comes_first(settings, m
     settings.ANTHROPIC_API_KEY = "sk-ant-test"
     monkeypatch.setattr("apps.ai_eval.services.anthropic.Anthropic", Client)
     assert services.evaluate_article(Article(title="t", body="<p>b</p>"))["overall_score"] == 80
+
+
+@pytest.mark.django_db
+def test_thinking_cannot_use_up_the_reply(settings, monkeypatch):
+    """Haiku 5.5 thinks by default and it counts toward max_tokens, so the
+    short category call turns it off and the assessment leaves room for it."""
+    from apps.ai_eval import services
+    settings.ANTHROPIC_API_KEY = "sk-ant-test"
+    monkeypatch.setattr("apps.ai_eval.services.anthropic.Anthropic", CapturingClient)
+    services.evaluate_article(Article(title="t", body="<p>b</p>"))
+    assert CapturingClient.sent["max_tokens"] >= 8000
+    services.suggest_category("Carinderias", "", ["Life", "Business"])
+    assert CapturingClient.sent["extra_body"] == {"thinking": {"type": "disabled"}}
