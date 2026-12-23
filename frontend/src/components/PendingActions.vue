@@ -94,18 +94,18 @@ const label = computed(() => {
 .wrap { position: relative; }
 .pending { display: inline-flex; align-items: center; gap: 7px;
            border: 1px solid var(--nv-line-strong); background: var(--nv-surface);
-           border-radius: var(--r-sm); padding: 7px 12px; font-size: 13px;
+           border-radius: var(--r-sm); padding: 0 14px; min-height: 44px; font-size: 14px;
            cursor: pointer; color: var(--nv-text); font-family: inherit; }
 .pending.active { background: var(--nv-bg); border-color: var(--nv-text-faint); }
-.count { background: var(--nv-navy-2); color: #fff; font-size: 11px; font-weight: 600;
+.count { background: var(--nv-navy-2); color: #fff; font-size: 13px; font-weight: 600;
          min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
          display: inline-flex; align-items: center; justify-content: center; }
 .count.late { background: #c0392b; }
-.panel { position: absolute; right: 0; top: 38px; width: 340px; background: var(--nv-surface);
+.panel { position: absolute; right: 0; top: calc(100% + 6px); width: 340px; background: var(--nv-surface);
          border: 1px solid var(--nv-line); border-radius: 10px; z-index: 20;
          box-shadow: 0 8px 26px rgba(0,0,0,.10); overflow: hidden; }
 .phead { display: flex; justify-content: space-between; align-items: center;
-         padding: 11px 14px; border-bottom: 1px solid var(--nv-line); font-size: 12px;
+         padding: 11px 14px; border-bottom: 1px solid var(--nv-line); font-size: 13px;
          letter-spacing: .5px; text-transform: uppercase; color: var(--nv-text-muted); }
 .late-note { color: var(--bad); text-transform: none; letter-spacing: 0; font-weight: 600; }
 ul { list-style: none; margin: 0; padding: 0; max-height: 400px; overflow-y: auto; }
@@ -113,10 +113,15 @@ li { padding: 11px 14px; border-bottom: 1px solid var(--nv-line); cursor: pointe
      color: var(--nv-text); border-left: 3px solid transparent; }
 li:hover, li:focus-visible { background: var(--nv-bg); }
 li.overdue { border-left-color: var(--bad); }
-li b { display: block; font-size: 12px; font-weight: 600; color: var(--nv-navy-2); }
-li p { margin: 2px 0 3px; font-size: 13px; line-height: 1.4; }
-li small { font-size: 11px; color: var(--nv-text-faint); }
+li b { display: block; font-size: 13px; font-weight: 600; color: var(--info); }
+li p { margin: 2px 0 3px; font-size: 14px; line-height: 1.4; }
+li small { font-size: 13px; color: var(--nv-text-faint); }
 li.overdue small { color: var(--bad); font-weight: 600; }
-.empty { padding: 22px 14px; margin: 0; font-size: 13px; color: var(--nv-text-faint);
+.empty { padding: 22px 14px; margin: 0; font-size: 14px; color: var(--nv-text-faint);
          text-align: center; }
+
+@media (max-width: 780px) {
+  .wrap { position: static; }
+  .panel { left: 12px; right: 12px; width: auto; top: calc(100% - 6px); }
+}
 </style>

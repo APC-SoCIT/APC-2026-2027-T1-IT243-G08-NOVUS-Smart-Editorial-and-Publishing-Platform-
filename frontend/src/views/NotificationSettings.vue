@@ -83,7 +83,7 @@ async function save() {
 </script>
 
 <template>
-  <StaffLayout title="Notifications"
+  <StaffLayout title="Notification settings"
                subtitle="Choose what you are told about">
 
     <p v-if="loading">Loading…</p>
@@ -135,20 +135,20 @@ async function save() {
 .card.dim { opacity: .55; }
 
 h2 { font-size: 15px; margin: 0 0 4px; color: var(--nv-text); }
-.hint { font-size: 13px; color: var(--nv-text-faint); margin: 0 0 var(--s-4);
+.hint { font-size: 14px; color: var(--nv-text-faint); margin: 0 0 var(--s-4);
         line-height: 1.55; }
 
 .master { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .master b { display: block; font-size: 15px; color: var(--nv-text); }
 .master.second { margin-top: var(--s-4); padding-top: var(--s-4);
                  border-top: 1px solid var(--nv-line); }
-.master em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
+.master em { font-size: 14px; color: var(--nv-text-faint); font-style: normal; }
 
 .row { display: flex; gap: 12px; align-items: center; padding: 9px 0;
        border-top: 1px solid var(--nv-line); cursor: pointer;
        font-size: 14px; color: var(--nv-text); }
 .row:first-of-type { border-top: 0; }
-input { width: 17px; height: 17px; cursor: pointer; flex-shrink: 0;
+input { width: 20px; height: 20px; cursor: pointer; flex-shrink: 0;
         accent-color: var(--nv-navy-2); }
 input:disabled { cursor: not-allowed; }
 

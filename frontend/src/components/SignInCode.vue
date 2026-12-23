@@ -113,7 +113,7 @@ async function resend() {
 <style scoped>
 .code { text-align: left; }
 .lead { margin: 0 0 18px; font-size: 14.5px; line-height: 1.6; }
-label { display: block; margin: 0 0 7px; font-size: 11.5px; font-weight: 700;
+label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 700;
         letter-spacing: .08em; text-transform: uppercase; }
 input { box-sizing: border-box; width: 100%; height: 56px; margin-bottom: 16px; padding: 0 16px;
         border-radius: 10px; font: inherit; font-size: 26px; font-weight: 700;
@@ -124,10 +124,10 @@ input:focus { outline: none; }
 .go:disabled { opacity: .55; cursor: not-allowed; }
 .row { margin: 14px 0 0; text-align: center; }
 .link { background: none; border: 0; padding: 4px; cursor: pointer; font: inherit;
-        font-size: 13.5px; font-weight: 600; text-decoration: underline; }
+        font-size: 14px; font-weight: 600; text-decoration: underline; }
 .link:disabled { cursor: default; text-decoration: none; opacity: .7; }
-.fine { margin: 18px 0 0; font-size: 12.5px; line-height: 1.5; text-align: center; }
-.error, .info { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; }
+.fine { margin: 18px 0 0; font-size: 13px; line-height: 1.5; text-align: center; }
+.error, .info { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
 
 /* Editorial workspace */
 .staff { color: var(--nv-text, #0F1A33); }

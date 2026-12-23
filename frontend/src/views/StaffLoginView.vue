@@ -175,7 +175,7 @@ async function submit() {
 </template>
 
 <style scoped>
-.login { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.login { display: grid; grid-template-columns: 1fr 1fr; min-height: var(--nv-screen, 100vh); }
 /* Sized from the border inward regardless of the page's global reset. */
 .card, .field input, .submit, .alert { box-sizing: border-box; }
 
@@ -195,22 +195,22 @@ async function submit() {
 .hero-logo { width: min(310px, 68%);
              filter: drop-shadow(0 6px 24px rgba(120, 160, 255, .25)); }
 .tagline { margin: 0; font-size: 19px; letter-spacing: .01em; color: rgba(255,255,255,.88); }
-.legal { position: absolute; left: 28px; bottom: 22px; margin: 0; font-size: 12px;
+.legal { position: absolute; left: 28px; bottom: 22px; margin: 0; font-size: 13px;
          line-height: 1.6; color: rgba(255,255,255,.6); }
 
 /* ---- form panel --------------------------------------------------------- */
 .panel { display: flex; align-items: center; justify-content: center; padding: 48px 32px;
          background: var(--nv-surface, #fff); }
 .card { width: 100%; max-width: 380px; }
-.eyebrow { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .14em;
+.eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em;
            text-transform: uppercase; color: var(--nv-text-muted, #5B6B8C); }
 h1 { margin: 8px 0 6px; font-size: 30px; color: var(--nv-text, #0F1A33); }
 .sub { margin: 0 0 24px; font-size: 14.5px; color: var(--nv-text-muted, #56627A); }
 
-.alert { margin: 0 0 18px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
+.alert { margin: 0 0 18px; padding: 10px 12px; border-radius: 8px; font-size: 14px;
          background: var(--bad-bg, #FDECEC); color: var(--bad, #B42318); }
 
-label { display: block; margin: 0 0 7px; font-size: 11.5px; font-weight: 700;
+label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 700;
         letter-spacing: .08em; text-transform: uppercase; color: var(--nv-text, #3C4A66); }
 .field { position: relative; margin-bottom: 18px; }
 .field .i { position: absolute; left: 13px; top: 50%; width: 18px; height: 18px;
@@ -226,11 +226,11 @@ label { display: block; margin: 0 0 7px; font-size: 11.5px; font-weight: 700;
 .show { position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
         display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 0;
         border-radius: 6px; background: none; cursor: pointer;
-        font: inherit; font-size: 13px; color: var(--nv-text-muted, #56627A); }
+        font: inherit; font-size: 14px; color: var(--nv-text-muted, #56627A); }
 .show:hover { background: var(--nv-line, #EEF1F6); }
 .show:focus-visible { outline: 2px solid #3D5BA9; outline-offset: 1px; }
 .show svg { width: 17px; height: 17px; }
-.hint { margin: -10px 0 16px; font-size: 12.5px; color: var(--warn, #B26A00); }
+.hint { margin: -10px 0 16px; font-size: 13px; color: var(--warn, #B26A00); }
 
 .submit { width: 100%; height: 48px; margin-top: 4px; border: 0; border-radius: 10px;
           display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -248,19 +248,19 @@ label { display: block; margin: 0 0 7px; font-size: 11.5px; font-weight: 700;
 
 .notes { list-style: none; margin: 28px 0 0; padding: 20px 0 0; display: grid; gap: 12px;
          border-top: 1px solid var(--nv-line, #E6EAF2); }
-.notes li { display: flex; align-items: center; gap: 12px; font-size: 13.5px;
+.notes li { display: flex; align-items: center; gap: 12px; font-size: 14px;
             color: var(--nv-text-muted, #3C4A66); }
 .tile { flex: 0 0 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
         background: rgba(61, 91, 169, .1); color: #3D5BA9; }
 .tile svg { width: 17px; height: 17px; }
 .notes li.warn .tile { background: rgba(178, 106, 0, .12); color: #B26A00; }
 
-.ok { margin: 0 0 18px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
+.ok { margin: 0 0 18px; padding: 10px 12px; border-radius: 8px; font-size: 14px;
       background: #e8f6ee; color: #1c6b45; }
-.forgot { margin: 8px 0 0; text-align: right; font-size: 13px; }
+.forgot { margin: 8px 0 0; text-align: right; font-size: 14px; }
 .forgot a { color: #3D5BA9; font-weight: 600; text-decoration: none; }
 .forgot a:hover { text-decoration: underline; }
-.alt { margin: 26px 0 0; text-align: center; font-size: 13.5px; color: var(--nv-text-muted, #56627A); }
+.alt { margin: 26px 0 0; text-align: center; font-size: 14px; color: var(--nv-text-muted, #56627A); }
 .alt a { color: #3D5BA9; font-weight: 600; text-decoration: none; }
 .alt a:hover { text-decoration: underline; }
 

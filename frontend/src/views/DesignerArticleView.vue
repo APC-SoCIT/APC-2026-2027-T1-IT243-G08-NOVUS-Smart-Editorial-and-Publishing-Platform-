@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
+import StaffLayout from '../components/StaffLayout.vue'
 
 const route = useRoute()
 const article = ref(null)
@@ -36,17 +37,14 @@ async function copy(what) {
 </script>
 
 <template>
+  <StaffLayout title="Article for layout" subtitle="Approved copy, ready to place"
+               back="/designer">
   <div class="wrap" v-if="!loading && article">
-    <header>
-      <h2>ARTICLE FOR LAYOUT</h2>
-      <router-link to="/designer" class="back">Back to workspace</router-link>
-    </header>
-
     <div class="specs">
-      <div><span>STATUS</span><b>{{ article.status }}</b></div>
-      <div><span>CATEGORY</span><b>{{ article.category || '—' }}</b></div>
-      <div><span>WORDS</span><b>{{ wordCount }}</b></div>
-      <div><span>AUTHOR</span><b>{{ article.writer_name }}</b></div>
+      <div><span>Status</span><b class="st">{{ article.status.replace(/_/g, ' ').toLowerCase() }}</b></div>
+      <div><span>Category</span><b>{{ article.category || '—' }}</b></div>
+      <div><span>Words</span><b>{{ wordCount }}</b></div>
+      <div><span>Author</span><b>{{ article.writer_name }}</b></div>
     </div>
 
     <div class="tools">
@@ -58,7 +56,7 @@ async function copy(what) {
       </button>
     </div>
 
-    <h1>{{ article.title }}</h1>
+    <h2 class="headline">{{ article.title }}</h2>
     <div class="body" v-html="article.body"></div>
 
     <p class="note">
@@ -67,27 +65,26 @@ async function copy(what) {
     </p>
   </div>
   <p v-else class="wrap">Loading…</p>
+  </StaffLayout>
 </template>
 
 <style scoped>
-.wrap { max-width: 760px; margin: 40px auto; font-family: system-ui; padding: 0 16px 70px; }
-header { display: flex; justify-content: space-between; align-items: center; }
-h2 { margin: 0; font-size: 15px; letter-spacing: 1px; }
-.back { font-size: 13px; color: var(--nv-text-muted); }
-.specs { display: flex; gap: 26px; margin: 22px 0 16px; padding: 14px 16px;
-         border: 1px solid var(--nv-line); border-radius: 8px; background: var(--nv-bg); }
+.wrap { max-width: 760px; }
+.st { text-transform: capitalize; }
+.specs { display: flex; flex-wrap: wrap; gap: 16px 26px; margin: 0 0 16px; padding: 14px 16px;
+         border: 1px solid var(--nv-line); border-radius: 8px; background: var(--nv-surface); }
 .specs div { display: flex; flex-direction: column; gap: 3px; }
-.specs span { font-size: 10px; letter-spacing: .6px; color: var(--nv-text-faint); }
-.specs b { font-size: 13px; }
+.specs span { font-size: 13px; letter-spacing: .6px; color: var(--nv-text-faint); }
+.specs b { font-size: 14px; }
 .tools { display: flex; gap: 8px; margin-bottom: 24px; }
 .tools button { border: 1px solid var(--nv-line-strong); background: var(--nv-surface); border-radius: 6px;
-                padding: 8px 14px; font-size: 13px; cursor: pointer; }
-.tools button:hover { background: #f4f4f4; }
-h1 { font-size: 30px; line-height: 1.25; margin: 0 0 20px; font-family: Georgia, serif; }
+                padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.tools button:hover { background: var(--nv-bg); }
+.headline { font-size: 30px; line-height: 1.25; margin: 0 0 20px; font-family: Georgia, serif; }
 .body { font-family: Georgia, serif; font-size: 17px; line-height: 1.75;
         border: 1px solid var(--nv-line); border-radius: 8px; padding: 26px; background: var(--nv-surface); }
 .body :deep(h2) { font-size: 22px; margin: 22px 0 10px; }
 .body :deep(p) { margin: 0 0 16px; }
 .body :deep(blockquote) { border-left: 3px solid #ddd; padding-left: 14px; color: var(--nv-text-muted); }
-.note { margin-top: 20px; font-size: 12px; color: var(--nv-text-faint); }
+.note { margin-top: 20px; font-size: 13px; color: var(--nv-text-faint); }
 </style>

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { homeOf } from './home'
 import ReaderLoginView from '../views/ReaderLoginView.vue'
 import ReaderRegisterView from '../views/ReaderRegisterView.vue'
 import StaffLoginView from '../views/StaffLoginView.vue'
@@ -75,7 +76,7 @@ const routes = [
   { path: '/subscribe/return', component: SubscribeReturnView, meta: { requiresAuth: true } },
   { path: '/subscription', component: SubscriptionView, meta: { requiresAuth: true } },
   // Last, so it only catches addresses no route above claims.
-  { path: '/:pathMatch(.*)*', component: NotFoundView },
+  { path: '/:pathMatch(.*)*', component: NotFoundView, meta: { notFound: true } },
 ]
 
 const router = createRouter({ history: createWebHistory(), routes })
@@ -94,8 +95,6 @@ router.beforeEach((to) => {
 // Role guard. Runs after the sign-in guard: a signed-in account that opens
 // a workspace it has no part in is returned to its own. The administrator
 // passes every role check.
-const HOME = { WRITER: '/writer', EDITOR: '/editor', PUBLISHER: '/publisher',
-               GRAPHIC_DESIGNER: '/designer', ADMIN: '/editor', READER: '/read' }
 router.beforeEach(async (to) => {
   const roles = to.meta.roles
   if (!roles) return true
@@ -104,7 +103,7 @@ router.beforeEach(async (to) => {
   if (!auth.user) { try { await auth.fetchUser() } catch { return true } }
   const role = auth.user?.role ?? auth.role
   if (role === 'ADMIN' || roles.includes(role)) return true
-  return HOME[role] || '/read'
+  return homeOf(role)
 })
 
 // Password policy: an account whose password has expired, or which an

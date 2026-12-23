@@ -1,7 +1,9 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
+import { longDate } from '../composables/useDates'
+import StaffLayout from '../components/StaffLayout.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { confirm } from '../composables/useConfirm'
 
@@ -90,23 +92,22 @@ async function publish() {
   } finally { busy.value = false }
 }
 
-const label = (s) => s.replace(/_/g, ' ')
+const label = (s) => s.replace(/_/g, ' ').toLowerCase()
+
+const STATE = { PLANNING: 'In preparation', COMPILED: 'Closed', PUBLISHED: 'Published', ARCHIVED: 'Archived' }
+const subtitle = computed(() => {
+  const i = issue.value
+  if (!i) return ''
+  const parts = [`Issue ${i.number}`, STATE[i.status] || label(i.status)]
+  if (i.target_release_date && !i.published_at) parts.push(`Target release ${longDate(i.target_release_date)}`)
+  return parts.join(' · ')
+})
 </script>
 
 <template>
+  <StaffLayout :title="issue?.title || 'Issue'" :subtitle="subtitle"
+               back="/publisher">
   <div class="wrap" v-if="!loading && issue">
-    <header>
-      <h2>ISSUE #{{ issue.number }}</h2>
-      <router-link to="/publisher" class="back">Back to pipeline</router-link>
-    </header>
-
-    <h1>{{ issue.title }}</h1>
-    <p class="sub">
-      <b>{{ label(issue.status) }}</b>
-      <template v-if="issue.target_release_date"> · target {{ issue.target_release_date }}</template>
-      <template v-if="issue.published_at"> · published</template>
-    </p>
-
     <div class="check" :class="issue.is_ready ? 'go' : 'stop'">
       <h4>{{ issue.is_ready ? 'Ready for release' : 'Not ready for release' }}</h4>
       <ul v-if="issue.blocking_reasons.length">
@@ -249,35 +250,32 @@ const label = (s) => s.replace(/_/g, ' ')
     </p>
   </div>
   <p v-else class="wrap">Loading…</p>
+  </StaffLayout>
 </template>
 
 <style scoped>
-.wrap { max-width: 780px; margin: 40px auto; font-family: system-ui; padding: 0 16px 70px; }
-header { display: flex; justify-content: space-between; align-items: center; }
-h2 { margin: 0; font-size: 15px; letter-spacing: 1px; }
-.back { font-size: 13px; color: var(--nv-text-muted); }
-h1 { margin: 16px 0 4px; font-size: 30px; }
-.sub { margin: 0 0 22px; font-size: 13px; color: #777; text-transform: capitalize; }
+.wrap { max-width: 780px; }
 .check { border-radius: 10px; padding: 16px 18px; margin-bottom: 8px; }
-.check.go { background: #f4fbf7; border: 1px solid #c9e6d4; }
-.check.stop { background: var(--nv-surface)af7; border: 1px solid #f0d9c9; }
+.check.go { background: var(--ok-bg); border: 1px solid var(--ok-line); }
+.check.stop { background: var(--warn-bg); border: 1px solid var(--warn-line); }
 .check h4 { margin: 0 0 8px; font-size: 15px; }
 .check.go h4 { color: var(--ok); }
-.check.stop h4 { color: #a3561c; }
+.check.stop h4 { color: var(--warn); }
 .check ul { margin: 0; padding-left: 18px; }
-.check li { font-size: 13px; line-height: 1.7; color: var(--nv-text-muted); }
-.fine { margin: 0; font-size: 13px; color: var(--nv-text-muted); }
+.check li { font-size: 14px; line-height: 1.7; color: var(--nv-text-muted); }
+.fine { margin: 0; font-size: 14px; color: var(--nv-text-muted); }
 h3 { margin: 28px 0 10px; font-size: 15px; }
 ul.arts { list-style: none; padding: 0; margin: 0; }
 .arts li, .design { display: flex; justify-content: space-between; align-items: center;
-                    border: 1px solid var(--nv-line); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+                    border: 1px solid var(--nv-line); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+                    background: var(--nv-surface); }
 .meta { display: flex; flex-direction: column; gap: 3px; }
 .t { font-weight: 600; font-size: 14px; }
-em { font-size: 12px; color: var(--nv-text-faint); font-style: normal; }
-.badge { font-size: 11px; padding: 4px 10px; border-radius: 12px; text-transform: capitalize; }
+em { font-size: 13px; color: var(--nv-text-faint); font-style: normal; }
+.badge { font-size: 13px; padding: 4px 10px; border-radius: 12px; text-transform: capitalize; }
 .badge.ok { background: var(--ok-bg); color: var(--ok); }
 .badge.wip { background: var(--warn-bg); color: var(--warn); }
-.view { font-size: 13px; color: var(--nv-accent); }
+.view { font-size: 14px; color: var(--nv-accent); }
 .publish { width: 100%; margin-top: 26px; padding: 15px; border: 0; background: var(--nv-navy-2);
            color: #fff; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; }
 .publish:disabled { opacity: .4; cursor: not-allowed; }
@@ -289,18 +287,19 @@ em { font-size: 12px; color: var(--nv-text-faint); font-style: normal; }
 .closebar b { font-size: 15px; color: var(--nv-text); }
 .closebar p { margin: 5px 0 0; font-size: 14px; line-height: 1.6;
               color: var(--nv-text-muted); max-width: 58ch; }
-.closebar .prev { font-size: 13px; color: var(--nv-text-faint);
+.closebar .prev { font-size: 14px; color: var(--nv-text-faint);
                   font-style: italic; }
 .close-btn { flex-shrink: 0; border: 1px solid var(--nv-navy-2);
-             background: var(--nv-surface); color: var(--nv-navy-2);
+             background: var(--nv-surface); color: var(--nv-text);
              padding: 10px 18px; border-radius: var(--r-sm); font-size: 14px;
              font-weight: 600; cursor: pointer; font-family: inherit; }
 .close-btn:hover:not(:disabled) { background: var(--nv-navy-2); color: #fff; }
+@media (max-width: 780px) { .closebar { flex-direction: column; } }
 .close-btn:disabled { opacity: .45; cursor: not-allowed; }
 .composer { margin-top: var(--s-3); background: var(--nv-surface);
             border: 1px solid var(--nv-line); border-radius: var(--r-md);
             padding: var(--s-5); }
-.composer label { display: block; font-size: 12px; letter-spacing: .04em;
+.composer label { display: block; font-size: 13px; letter-spacing: .04em;
                   color: var(--nv-text-muted); margin-bottom: 6px; }
 .composer textarea { width: 100%; padding: 10px; font-size: 14px;
                      font-family: inherit; border: 1px solid var(--nv-line-strong);
@@ -321,6 +320,6 @@ em { font-size: 12px; color: var(--nv-text-faint); font-style: normal; }
 .archive:hover { border-color: var(--nv-text-faint); color: var(--nv-text); }
 .done { margin-top: 26px; text-align: center; color: var(--ok); font-size: 14px; }
 .empty { color: var(--nv-text-faint); font-size: 14px; }
-.err { color: var(--bad); font-size: 13px; margin-top: 18px; }
-.err-list { color: var(--bad); font-size: 13px; padding-left: 18px; }
+.err { color: var(--bad); font-size: 14px; margin-top: 18px; }
+.err-list { color: var(--bad); font-size: 14px; padding-left: 18px; }
 </style>
