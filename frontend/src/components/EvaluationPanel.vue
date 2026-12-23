@@ -88,10 +88,11 @@ const accepted = computed(() => props.evaluation?.accepted_history
 
     <details v-if="accepted.length" class="aifix">
       <summary>{{ accepted.length }} AI-suggested
-        {{ accepted.length === 1 ? 'fix' : 'fixes' }} accepted by the writer</summary>
+        {{ accepted.length === 1 ? 'fix' : 'fixes' }} applied</summary>
       <ul>
         <li v-for="f in accepted" :key="f.id">
           <del>{{ f.original }}</del> → <ins>{{ f.replacement }}</ins>
+          <small v-if="f.by_writer === false"> (applied in review)</small>
         </li>
       </ul>
     </details>

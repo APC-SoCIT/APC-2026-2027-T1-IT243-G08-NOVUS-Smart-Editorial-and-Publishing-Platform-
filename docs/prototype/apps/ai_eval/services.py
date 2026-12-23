@@ -6,12 +6,13 @@ or providers never touches the editorial workflow code.
 """
 import json
 import logging
+import time
 
 import anthropic
 from django.conf import settings
-from django.utils.html import strip_tags
 
-from .fixes import clean_fixes
+from .authorship import plain_text
+from .fixes import by_hand, clean_fixes
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +42,11 @@ edits. "original" must be copied character for character from the article, \
 be at most one sentence, and appear only once in it. "replacement" changes \
 only what is needed. Never propose fixes that change the argument, the \
 structure, facts, figures, names, quotations or the writer's voice; those \
-belong in suggestions. Return an empty list if the draft is clean or needs \
-rewriting rather than line edits.
+belong in suggestions. Every mechanical error you find must appear here, \
+most serious first, even when the draft is good enough to publish: never \
+lower a grammar score for an error you do not list. Return an empty list \
+only if the draft has no mechanical errors or needs rewriting rather than \
+line edits.
 
 Scoring guide, so that the same draft scores the same way every time:
 - 85-100: publishable as it stands; at most a few mechanical slips.
@@ -121,7 +125,45 @@ def _clean_suggestions(raw):
     return out
 
 
+def article_text(article):
+    """The draft as the model reads it. Paragraphs stay apart: joining them
+    ran sentences together, and the model is asked to judge exactly that."""
+    lines = [f"Title: {article.title}"]
+    if (article.category or "").strip():
+        lines.append(f"Section: {article.category}")
+    if (article.excerpt or "").strip():
+        lines.append(f"Standfirst: {article.excerpt}")
+    body = plain_text(article.body).replace("\n", "\n\n")
+    return "\n".join(lines) + "\n\nArticle:\n\n" + body
+
+
+# Failures worth one more try: the service was busy or the reply was garbled.
+_RETRY = (anthropic.InternalServerError, anthropic.RateLimitError,
+          anthropic.APIConnectionError, EvaluationError)
+RETRY_NEEDS_SECONDS = 10
+
+
 def evaluate_article(article) -> dict:
+    """One assessment, tried a second time if the first fails early.
+
+    Both tries share the one time limit (NFR-02), so a retry never makes the
+    writer wait longer than a single slow answer could. A timeout has used
+    the whole limit and is not retried.
+    """
+    started = time.monotonic()
+    try:
+        return _evaluate_once(article, settings.AI_TIMEOUT_SECONDS)
+    except (EvaluationUnavailable, anthropic.APITimeoutError):
+        raise
+    except _RETRY as exc:
+        left = settings.AI_TIMEOUT_SECONDS - (time.monotonic() - started)
+        if left < RETRY_NEEDS_SECONDS:
+            raise
+        logger.warning("Evaluation failed (%s), trying once more", type(exc).__name__)
+        return _evaluate_once(article, left)
+
+
+def _evaluate_once(article, timeout) -> dict:
     """Returns a dict matching ArticleEvaluation's evaluated fields, ready to
     unpack into ArticleEvaluation.objects.create(article=article, **result)."""
 
@@ -133,17 +175,17 @@ def evaluate_article(article) -> dict:
 
     # NFR-02: an answer within 30 seconds, or manual review. The SDK's own
     # default is ten minutes with two retries, which would hold the writer's
-    # request open long after the web server has given up on it. One attempt
-    # with a hard limit keeps the whole submission inside the bound; a
-    # timeout raises, and submit() routes the article to review unassessed.
+    # request open long after the web server has given up on it. A hard limit
+    # keeps the whole submission inside the bound; a timeout raises, and
+    # submit() routes the article to review unassessed.
     client = anthropic.Anthropic(
         api_key=settings.ANTHROPIC_API_KEY,
-        timeout=settings.AI_TIMEOUT_SECONDS,
+        timeout=timeout,
         max_retries=0,
     )
     message = client.messages.create(
         model=settings.ANTHROPIC_EVAL_MODEL,
-        max_tokens=2200,  # room for quick fixes
+        max_tokens=3000,  # room for quick fixes
         # Prompt caching. The instructions are identical on every call, so
         # they are cached: a repeat within five minutes reads them at a tenth
         # of the input price and starts answering sooner. Only the article
@@ -154,7 +196,7 @@ def evaluate_article(article) -> dict:
                  "cache_control": {"type": "ephemeral"}}],
         messages=[{
             "role": "user",
-            "content": f"Title: {article.title}\n\n{strip_tags(article.body)}",
+            "content": article_text(article),
         }],
     )
     usage = getattr(message, "usage", None)
@@ -174,16 +216,23 @@ def evaluate_article(article) -> dict:
             f"blocks={[getattr(b, 'type', '?') for b in message.content]}).")
     text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 
+    text = text[text.find("{"):text.rfind("}") + 1] or text  # drop any stray words around it
+
     try:
         parsed = json.loads(text)
+        fixes = clean_fixes(parsed.get("fixes"), article.body)
+        recommendation = str(parsed["recommendation"]).upper()
+        if recommendation not in ("APPROVE", "REJECT"):
+            raise ValueError(f"unknown recommendation {recommendation!r}")
         return {
             "grammar_score": max(0, min(100, int(parsed["grammar_score"]))),
             "readability_score": max(0, min(100, int(parsed["readability_score"]))),
             "overall_score": max(0, min(100, int(parsed["overall_score"]))),
-            "recommendation": parsed["recommendation"],
+            "recommendation": recommendation,
             "summary": str(parsed.get("summary", "")).strip(),
-            "suggestions": _clean_suggestions(parsed.get("suggestions")),
-            "fixes": clean_fixes(parsed.get("fixes"), article.body),
+            "suggestions": (_clean_suggestions(parsed.get("suggestions"))
+                            + by_hand(parsed.get("fixes"), fixes, article.body)),
+            "fixes": fixes,
             "raw_response": parsed,
             "ai_model": settings.ANTHROPIC_EVAL_MODEL,
             # Recorded per assessment so the monthly cost is answerable from
@@ -191,7 +240,7 @@ def evaluate_article(article) -> dict:
             "input_tokens": getattr(usage, "input_tokens", 0) if usage else 0,
             "output_tokens": getattr(usage, "output_tokens", 0) if usage else 0,
         }
-    except (json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
+    except (json.JSONDecodeError, KeyError, ValueError, TypeError, AttributeError) as exc:
         raise EvaluationError(f"Could not parse Claude's evaluation: {text!r}") from exc
 
 

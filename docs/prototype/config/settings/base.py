@@ -164,11 +164,12 @@ AI_TIMEOUT_SECONDS = env.int("AI_TIMEOUT_SECONDS", default=25)
 # back quickly the editor simply picks one, so it gets a much shorter limit.
 AI_SUGGEST_TIMEOUT_SECONDS = env.int("AI_SUGGEST_TIMEOUT_SECONDS", default=8)
 # Panel comment 8: AI-likelihood from Sapling's detector. Advisory only.
-# The free plan checks up to 2,000 characters at a time, so by default only
-# the opening of a long article is checked; raise this on a paid plan.
+# Sapling bills by the character, so a long article is sampled at its start,
+# middle and end up to this many characters. Raise it to read more.
 SAPLING_API_KEY = env("SAPLING_API_KEY", default="")
 SAPLING_MAX_CHARS = env.int("SAPLING_MAX_CHARS", default=2000)
 SAPLING_TIMEOUT_SECONDS = env.int("SAPLING_TIMEOUT_SECONDS", default=10)
+SAPLING_IN_BACKGROUND = env.bool("SAPLING_IN_BACKGROUND", default=True)
 
 # PayRex (UC-4.3). Test keys start sk_test_; nothing is charged with them.
 # The webhook secret signs every payment notification (see payments/payrex.py).

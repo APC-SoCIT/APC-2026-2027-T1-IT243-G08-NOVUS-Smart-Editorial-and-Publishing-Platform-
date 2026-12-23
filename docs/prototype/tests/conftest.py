@@ -75,6 +75,7 @@ def no_ai_detector(settings):
     """The AI-likelihood check never calls Sapling from tests, even when the
     key is set in the terminal. Tests that need it set the key and stub it."""
     settings.SAPLING_API_KEY = ""
+    settings.SAPLING_IN_BACKGROUND = False
 
 
 @pytest.fixture(autouse=True)

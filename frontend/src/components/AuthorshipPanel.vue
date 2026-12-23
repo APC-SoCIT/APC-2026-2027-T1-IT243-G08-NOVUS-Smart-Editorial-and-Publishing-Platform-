@@ -14,6 +14,8 @@ const DECLARED = {
   GENERATED: 'AI wrote parts of the text',
 }
 
+const running = computed(() => props.check?.status === 'PENDING'
+  && Date.now() - new Date(props.check.checked_at).getTime() < 120000)
 const checked = computed(() => props.check?.status === 'CHECKED')
 const pct = computed(() => props.check?.likelihood ?? 0)
 const level = computed(() => (pct.value >= 70 ? 'high' : pct.value >= 40 ? 'mid' : 'low'))
@@ -25,7 +27,9 @@ const mismatch = computed(() => checked.value && props.declared === 'NONE' && pc
 const scope = computed(() => {
   const c = props.check
   if (!c?.partial) return 'Whole article checked.'
-  return `Opening checked: first ${c.checked_chars.toLocaleString()} of ${c.total_chars.toLocaleString()} characters.`
+  const part = `${c.checked_chars.toLocaleString()} of ${c.total_chars.toLocaleString()} characters`
+  return c.sampled === 'START_MIDDLE_END'
+    ? `Start, middle and end checked: ${part}.` : `Opening checked: first ${part}.`
 })
 </script>
 
@@ -45,6 +49,8 @@ const scope = computed(() => {
           <b>{{ pct }}%</b> · {{ levelText[level] }}
           <small>{{ scope }}<template v-if="check.low_confidence"> Low confidence: the sample is short.</template></small>
         </dd>
+        <dd v-else-if="running">Checking now. Refresh in a few seconds.</dd>
+        <dd v-else-if="!check?.status">Runs once the article passes pre-screening.</dd>
         <dd v-else>Check unavailable for this submission.</dd>
       </div>
     </dl>
@@ -59,6 +65,7 @@ const scope = computed(() => {
       <ul>
         <li v-for="(s, i) in check.top_sentences" :key="i">
           <q>{{ s.sentence }}</q> <span>{{ s.score }}%</span>
+          <em v-if="s.has_quick_fix"> Includes a NOVUS quick fix, so don't count it against the writer.</em>
         </li>
       </ul>
     </div>

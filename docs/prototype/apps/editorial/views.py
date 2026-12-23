@@ -9,7 +9,8 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from django.db import IntegrityError, transaction
-from apps.ai_eval.fixes import apply_fix, band_for
+from apps.ai_eval.current import current_evaluation
+from apps.ai_eval.fixes import apply_fix, band_for, pending_fixes
 from apps.ai_eval.models import FixDecision
 from apps.ai_eval.models import ArticleEvaluation
 from apps.ai_eval.serializers import ArticleEvaluationSerializer
@@ -47,6 +48,19 @@ def notify_reviewers(article, message):
     elif article.editor or article.assigned_by:
         notify(article.editor or article.assigned_by, Notification.Kind.SUBMITTED,
                message, f"/editor/review/{article.id}")
+
+def fixes_undecided(article, doing):
+    """The refusal when quick fixes are still open, so an error the AI found
+    is applied or knowingly dismissed before anyone passes the article."""
+    left = len(pending_fixes(current_evaluation(article)))
+    if not left:
+        return None
+    return Response(
+        {"detail": f"{left} quick fix{'es' if left != 1 else ''} still need"
+                   f"{'s' if left == 1 else ''} a decision. Apply or dismiss "
+                   f"{'them' if left != 1 else 'it'} before {doing}."},
+        status=status.HTTP_409_CONFLICT)
+
 
 def needs_category(article, doing):
     """Nothing leaves review or reaches readers uncategorised. Returns the
@@ -249,8 +263,8 @@ class ArticleViewSet(viewsets.ModelViewSet):
             submitted_by=request.user,
         )
 
-        # Panel comment 8: the writer says how much AI helped, and the
-        # AI-likelihood check runs beside the quality assessment.
+        # Panel comment 8: the writer says how much AI helped. The
+        # AI-likelihood check runs once the article goes on to a reviewer.
         from apps.ai_eval import authorship
         ai_use = str(request.data.get("ai_use", "")).upper()
         if ai_use and ai_use not in Article.AiUse.values:
@@ -258,9 +272,9 @@ class ArticleViewSet(viewsets.ModelViewSet):
                             status=status.HTTP_400_BAD_REQUEST)
         article.ai_use_declared = ai_use
 
+        article.ai_check = {}  # any earlier result was about older copy
         article.status = Article.Status.AWAITING_EVALUATION
-        article.save(update_fields=["status", "ai_use_declared", "updated_at"])
-        ai_check = authorship.start(article)
+        article.save(update_fields=["status", "ai_use_declared", "ai_check", "updated_at"])
 
         # UC-1.4 E1: an evaluation failure must not strand the article.
         try:
@@ -271,7 +285,6 @@ class ArticleViewSet(viewsets.ModelViewSet):
                 **result)
         except Exception:
             logger.exception("Evaluation failed for article %s", article.pk)
-            authorship.record(article, ai_check)
             # No score means no gate: send it on for manual review rather than
             # auto-rejecting work the system failed to assess.
             # Nobody signs off their own copy, assessed or not.
@@ -283,14 +296,13 @@ class ArticleViewSet(viewsets.ModelViewSet):
             )
             article.returned_by_ai = False
             article.save(update_fields=["status", "returned_by_ai", "updated_at"])
+            authorship.start(article)
             notify_reviewers(article, f'"{article.title}" awaits review without an automated assessment.')
             return Response(
                 {"detail": "Evaluation unavailable; sent for manual review.",
                  "gate": "BYPASSED", "overall_score": None},
                 status=status.HTTP_201_CREATED,
             )
-
-        authorship.record(article, ai_check)
 
         # AI pre-screening gate. Below the threshold the article goes back to the
         # Writer with the AI's suggestions recorded as revision notes; at or above
@@ -303,9 +315,10 @@ class ArticleViewSet(viewsets.ModelViewSet):
         passed = verdict == ArticleEvaluation.Verdict.PASS
         rewrite = verdict == ArticleEvaluation.Verdict.REWRITE
 
-        # Quick fixes are line edits. A pass needs none, and a draft that
-        # needs rework gets guidance rather than sentences to patch.
-        if verdict != ArticleEvaluation.Verdict.REVISE:
+        # Quick fixes are line edits, so a draft that needs rework gets
+        # guidance instead. A pass keeps its fixes: a good article can still
+        # hold a typo, and the reviewer settles those before approving.
+        if rewrite:
             evaluation.fixes = []
         evaluation.verdict = verdict
         evaluation.save(update_fields=["verdict", "fixes", "updated_at"])
@@ -335,7 +348,10 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
         score = evaluation.overall_score
         if passed:
-            notify_reviewers(article, f'"{article.title}" passed pre-screening and awaits review.')
+            authorship.start(article)
+            n = len(evaluation.fixes)
+            extra = f" {n} quick fix{'es' if n != 1 else ''} to settle." if n else ""
+            notify_reviewers(article, f'"{article.title}" passed pre-screening and awaits review.{extra}')
         elif rewrite:
             notify(article.writer, Notification.Kind.RETURNED_BY_AI,
                    f'"{article.title}" scored {score} and needs rework rather '
@@ -356,6 +372,33 @@ class ArticleViewSet(viewsets.ModelViewSet):
         payload["threshold"] = threshold
         return Response(payload, status=status.HTTP_201_CREATED)
 
+    def _fix_refusal(self, article, user):
+        """Who may act on quick fixes: the writer while the article is with
+        them, and its reviewer while it is under review."""
+        role, Role = user.role, user.Role
+        own = article.writer_id == user.id
+        if article.status in (Article.Status.REVISION_REQUESTED, Article.Status.DRAFTING):
+            if not own:
+                return Response({"detail": "Only the writer can act on quick fixes "
+                                           "while the article is with them."},
+                                status=status.HTTP_403_FORBIDDEN)
+            return None
+        reviewers = {Article.Status.UNDER_REVIEW: (Role.EDITOR, Role.ADMIN),
+                     Article.Status.PENDING_SIGNOFF: (Role.PUBLISHER, Role.ADMIN)}
+        if article.status in reviewers:
+            if own or role not in reviewers[article.status]:
+                return Response({"detail": "Only the article's reviewer can act on its "
+                                           "quick fixes now."},
+                                status=status.HTTP_403_FORBIDDEN)
+            return None
+        return Response({"detail": "Quick fixes apply only before an article is decided."},
+                        status=status.HTTP_409_CONFLICT)
+
+    def _fix_reply(self, article, **extra):
+        evaluation = current_evaluation(article)
+        return Response({"body": article.body,
+                         "evaluation": ArticleEvaluationSerializer(evaluation).data, **extra})
+
     @action(detail=True, methods=["post"],
             url_path=r"fixes/(?P<fix_id>f\d{1,2})/(?P<decision>apply|dismiss)")
     def decide_fix(self, request, pk=None, fix_id=None, decision=None):
@@ -367,16 +410,11 @@ class ArticleViewSet(viewsets.ModelViewSet):
         copy, so autosave cannot undo a fix.
         """
         article = self.get_object()
-        if article.writer_id != request.user.id:
-            return Response({"detail": "Only the writer can act on quick fixes."},
-                            status=status.HTTP_403_FORBIDDEN)
-        if article.status not in (Article.Status.REVISION_REQUESTED,
-                                  Article.Status.DRAFTING):
-            return Response({"detail": "Quick fixes apply only while the article "
-                                       "is with its writer."},
-                            status=status.HTTP_409_CONFLICT)
+        refusal = self._fix_refusal(article, request.user)
+        if refusal:
+            return refusal
 
-        evaluation = article.evaluations.order_by("-created_at").first()
+        evaluation = current_evaluation(article)
         fix = next((f for f in (evaluation.fixes if evaluation else [])
                     if f.get("id") == fix_id), None)
         if fix is None:
@@ -403,10 +441,33 @@ class ArticleViewSet(viewsets.ModelViewSet):
                                        "so this fix no longer applies.",
                              "state": "stale"},
                             status=status.HTTP_409_CONFLICT)
+        return self._fix_reply(article)
 
-        evaluation = article.evaluations.order_by("-created_at").first()
-        return Response({"body": article.body,
-                         "evaluation": ArticleEvaluationSerializer(evaluation).data})
+    @action(detail=True, methods=["post"], url_path="fixes/apply-all")
+    def apply_all_fixes(self, request, pk=None):
+        """Apply every quick fix still undecided. One that no longer matches,
+        because an earlier fix changed the same words, is skipped."""
+        article = self.get_object()
+        refusal = self._fix_refusal(article, request.user)
+        if refusal:
+            return refusal
+        evaluation = current_evaluation(article)
+        applied = 0
+        with transaction.atomic():
+            for fix in pending_fixes(evaluation):
+                new_body = apply_fix(article.body, fix)
+                if new_body is None:
+                    continue
+                _, created = FixDecision.objects.get_or_create(
+                    evaluation=evaluation, fix_id=fix["id"],
+                    defaults={"decided_by": request.user,
+                              "action": FixDecision.Action.ACCEPTED})
+                if created:
+                    article.body = new_body
+                    applied += 1
+            if applied:
+                article.save(update_fields=["body", "updated_at"])
+        return self._fix_reply(article, applied=applied)
 
     @action(detail=True, methods=["post"], url_path="request-revision")
     def request_revision(self, request, pk=None):
@@ -482,6 +543,10 @@ class ArticleViewSet(viewsets.ModelViewSet):
         if refusal:
             return refusal
 
+        refusal = fixes_undecided(article, "approving it")
+        if refusal:
+            return refusal
+
         latest = article.evaluations.order_by("-created_at").first()
         if article.returned_by_ai and not (latest and latest.is_overridden):
             return Response(
@@ -512,7 +577,8 @@ class ArticleViewSet(viewsets.ModelViewSet):
         if article.writer_id == request.user.id:
             return Response({"detail": "You cannot sign off your own article."},
                             status=status.HTTP_403_FORBIDDEN)
-        refusal = needs_category(article, "signing it off")
+        refusal = (needs_category(article, "signing it off")
+                   or fixes_undecided(article, "signing it off"))
         if refusal:
             return refusal
 

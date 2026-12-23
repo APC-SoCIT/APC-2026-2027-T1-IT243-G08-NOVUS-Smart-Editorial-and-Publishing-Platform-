@@ -42,6 +42,22 @@ def _clip(text, limit):
     return cut[:end + 1] if end > limit * 0.6 else cut
 
 
+def sample_text(text, limit):
+    """What is sent to the detector. A long article is read at its start,
+    middle and end for the same money, so AI text pasted further down is no
+    longer missed."""
+    if len(text) <= limit:
+        return text
+    part = limit // 3 - 2
+    tail = text[-part:]
+    middle = text[(len(text) - part) // 2:][:part]
+
+    def from_sentence(chunk):
+        m = re.search(r"[.!?]\s+", chunk[:part // 2])
+        return chunk[m.end():] if m else chunk
+    return "\n\n".join([_clip(text, part), _clip(from_sentence(middle), part), from_sentence(tail)])
+
+
 def check_text(text):
     """Ask Sapling how likely the text is AI-generated. Never raises: the
     result always says whether the check was made."""
@@ -50,7 +66,7 @@ def check_text(text):
     if not key:
         return {"status": "UNAVAILABLE", "reason": "not configured", "checked_at": now}
 
-    sample = _clip(text, settings.SAPLING_MAX_CHARS)
+    sample = sample_text(text, settings.SAPLING_MAX_CHARS)
     try:
         r = httpx.post(SAPLING_URL, timeout=settings.SAPLING_TIMEOUT_SECONDS, json={
             "key": key, "text": sample, "sent_scores": True,
@@ -76,26 +92,55 @@ def check_text(text):
         "low_confidence": bool(data.get("low_confidence")),
         "checked_chars": len(sample),
         "total_chars": len(text),
-        "partial": len(sample) < len(text),
+        "partial": len(text) > settings.SAPLING_MAX_CHARS,
+        "sampled": "START_MIDDLE_END" if len(text) > settings.SAPLING_MAX_CHARS else "WHOLE",
         "top_sentences": [s for s in sentences if s["score"] >= 50 and s["sentence"]][:3],
         "checked_at": now,
     }
 
 
-def start(article):
-    """Begin the check in the background, so it runs alongside the quality
-    assessment instead of adding its time to the writer's wait."""
-    return _pool.submit(check_text, plain_text(article.body))
-
-
-def record(article, future):
-    """Save the check's result on the article. Safe to call on any path."""
-    try:
-        result = future.result(timeout=settings.SAPLING_TIMEOUT_SECONDS + 2)
-    except Exception:
-        logger.warning("AI-likelihood check did not finish", exc_info=True)
-        result = {"status": "UNAVAILABLE", "reason": "detector did not answer",
-                  "checked_at": timezone.now().isoformat()}
-    article.ai_check = result
-    article.save(update_fields=["ai_check", "updated_at"])
+def _mark_own_fixes(article, result):
+    """Note any flagged sentence that holds a NOVUS quick fix someone
+    accepted: those words are the platform's, not evidence about the writer."""
+    from .models import FixDecision
+    accepted = [" ".join(f["replacement"].split()).lower()
+                for d in (FixDecision.objects
+                          .filter(evaluation__article=article, action=FixDecision.Action.ACCEPTED)
+                          .select_related("evaluation"))
+                for f in d.evaluation.fixes or [] if f.get("id") == d.fix_id]
+    for s in result.get("top_sentences", []):
+        text = " ".join(s["sentence"].split()).lower()
+        s["has_quick_fix"] = any(a in text or text in a for a in accepted)
     return result
+
+
+def _run(article_id, text):
+    """Check and save. Writes only its own column, so it cannot undo a
+    decision an editor makes while the detector is still thinking."""
+    from apps.editorial.models import Article
+    article = Article.objects.get(pk=article_id)
+    result = _mark_own_fixes(article, check_text(text))
+    Article.objects.filter(pk=article_id).update(ai_check=result)
+
+
+def _run_in_background(article_id, text):
+    from django.db import connection
+    try:
+        _run(article_id, text)
+    except Exception:
+        logger.exception("AI-likelihood check failed for article %s", article_id)
+    finally:
+        connection.close()
+
+
+def start(article):
+    """Check an article that is on its way to a reviewer. The writer does not
+    wait for it: the page says it is running until the answer is saved."""
+    text = plain_text(article.body)
+    article.ai_check = {"status": "PENDING", "checked_at": timezone.now().isoformat()}
+    article.save(update_fields=["ai_check", "updated_at"])
+    if settings.SAPLING_IN_BACKGROUND and settings.SAPLING_API_KEY:
+        _pool.submit(_run_in_background, article.pk, text)
+    else:
+        _run(article.pk, text)
+        article.refresh_from_db(fields=["ai_check"])

@@ -6,25 +6,37 @@ const props = defineProps({
   busy: { type: String, default: null },
   canEdit: { type: Boolean, default: false },
   error: { type: String, default: '' },
+  // 'writer' in the composer, 'reviewer' on the review page
+  audience: { type: String, default: 'writer' },
 })
-const emit = defineEmits(['decide'])
+const emit = defineEmits(['decide', 'applyAll'])
 
 const fixes = computed(() => props.evaluation?.fixes || [])
-const show = computed(() => props.evaluation?.verdict === 'REVISE' && fixes.value.length)
+const pending = computed(() => fixes.value.filter(f => f.state === 'pending').length)
 const resolved = computed(() => fixes.value.filter(f => f.state !== 'pending').length)
 const LABEL = { accepted: 'Applied', dismissed: 'Dismissed', stale: 'No longer applies' }
 </script>
 
 <template>
-  <section v-if="show" class="qf" aria-labelledby="qf-h">
+  <section v-if="fixes.length" id="quick-fixes" class="qf" :class="{ open: pending }"
+           aria-labelledby="qf-h" tabindex="-1">
     <header>
       <h2 id="qf-h">Quick fixes</h2>
       <span class="count">{{ resolved }} of {{ fixes.length }} resolved</span>
     </header>
     <p class="note">
-      Line edits for mechanical problems. They don't change your score —
-      it's measured again when you resubmit.
+      <template v-if="pending">
+        <b>{{ pending }} still need{{ pending === 1 ? 's' : '' }} a decision.</b>
+        Apply or dismiss {{ pending === 1 ? 'it' : 'each one' }} before
+        {{ audience === 'reviewer' ? 'you approve this article' : 'you submit again' }}.
+      </template>
+      <template v-else>Every fix is settled.</template>
+      <template v-if="audience === 'writer'"> Your score is measured again when you resubmit.</template>
     </p>
+    <button v-if="pending > 1" class="apply all" :disabled="!canEdit || !!busy"
+            @click="emit('applyAll')">
+      {{ busy === 'all' ? 'Applying…' : `Apply all ${pending}` }}
+    </button>
     <p v-if="error" class="err" role="alert">{{ error }}</p>
 
     <ul>
@@ -56,6 +68,7 @@ const LABEL = { accepted: 'Applied', dismissed: 'Dismissed', stale: 'No longer a
 header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 h2 { margin: 0; font-size: 14px; color: var(--nv-text); }
 .count { font-size: 13px; color: var(--nv-text-muted); font-variant-numeric: tabular-nums; }
+.qf.open { border-color: var(--warn-line); border-left: 4px solid var(--warn); }
 .note { margin: 6px 0 var(--s-3); font-size: 13px; line-height: 1.5;
         color: var(--nv-text-faint); }
 .err { margin: 0 0 var(--s-3); font-size: 14px; color: var(--bad); }
@@ -79,5 +92,8 @@ ins { color: var(--ok); background: var(--ok-bg); text-decoration: none;
 .acts button:disabled { opacity: .5; cursor: not-allowed; }
 .state { display: inline-block; margin-top: 8px; font-size: 13px;
          color: var(--nv-text-muted); }
+.all { font: inherit; font-size: 14px; font-weight: 600; width: 100%; margin-bottom: var(--s-3);
+       padding: 0 12px; border-radius: var(--r-sm); cursor: pointer; }
+.all:disabled { opacity: .5; cursor: not-allowed; }
 .s-accepted .state { color: var(--ok); }
 </style>

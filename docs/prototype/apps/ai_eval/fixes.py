@@ -15,23 +15,36 @@ from django.conf import settings
 TAG = re.compile(r"(<[^>]*>)")
 
 
-def _forms(text):
-    return {text, html.escape(html.unescape(text), quote=False)}
+_GAP = r"(?:\s|&nbsp;)+"
+_SAME = {"'": "['\u2018\u2019]", "\u2018": "['\u2018\u2019]", "\u2019": "['\u2018\u2019]",
+         '"': '["\u201c\u201d]', "\u201c": '["\u201c\u201d]', "\u201d": '["\u201c\u201d]'}
+
+
+def _pattern(text):
+    """The passage as a search: entities in either form, any run of spaces,
+    and straight or curly quotes. The model often retypes a curly apostrophe
+    as a straight one, which used to lose an otherwise good fix."""
+    words = []
+    for word in html.unescape(text).split():
+        out = ""
+        for ch in word:
+            escaped = html.escape(ch, quote=False)
+            plain = _SAME.get(ch, re.escape(ch))
+            out += plain if escaped == ch else f"(?:{re.escape(escaped)}|{plain})"
+        words.append(out)
+    return re.compile(_GAP.join(words)) if words else None
 
 
 def _positions(body, original):
     """Every place the passage appears inside a single text node."""
+    pattern = _pattern(original)
     hits, offset = {}, 0
-    for part in TAG.split(body or ""):
+    for part in TAG.split(body or "") if pattern else []:
         if part and not part.startswith("<"):
-            for t in _forms(original):
-                start = 0
-                while t:
-                    i = part.find(t, start)
-                    if i < 0:
-                        break
-                    hits[offset + i] = t
-                    start = i + 1
+            start = 0
+            while (m := pattern.search(part, start)):
+                hits[offset + m.start()] = m.group(0)
+                start = m.start() + 1
         offset += len(part)
     return hits
 
@@ -44,6 +57,8 @@ def apply_fix(body, fix):
         return None
     (pos, matched), = hits.items()
     replacement = html.escape(html.unescape(fix["replacement"]), quote=False)
+    if "\u2019" in matched:  # keep the copy's own curly apostrophes
+        replacement = re.sub(r"(?<=\w)'", "\u2019", replacement)
     return body[:pos] + replacement + body[pos + len(matched):]
 
 
@@ -73,6 +88,36 @@ def clean_fixes(raw, body):
             "note_type": note_type if note_type in ("GRAMMAR", "TONE") else "GRAMMAR",
         })
     return out
+
+
+def by_hand(raw, kept, body):
+    """Errors the model found that cannot be applied with one click, because
+    the passage appears more than once or runs across bold or a link. They
+    become notes, so an error is never found and then silently dropped."""
+    done = {f["original"] for f in kept}
+    text = " ".join(html.unescape(TAG.sub("", body or "")).split())
+    out = []
+    for f in raw or []:
+        if not isinstance(f, dict):
+            continue
+        original = str(f.get("original", "")).strip()
+        replacement = str(f.get("replacement", "")).strip()
+        pattern = _pattern(original)
+        if (not pattern or not replacement or original == replacement or original in done
+                or len(original) > 200 or len(replacement) > 200 or not pattern.search(text)):
+            continue
+        done.add(original)
+        out.append({"section": "Line edit", "note_type": "GRAMMAR", "priority": "MEDIUM",
+                    "instruction": f"Change \u201c{original}\u201d to \u201c{replacement}\u201d."})
+    return out[:settings.AI_MAX_FIXES]
+
+
+def pending_fixes(evaluation):
+    """Quick fixes nobody has applied, dismissed or edited away yet."""
+    if evaluation is None:
+        return []
+    states = fix_states(evaluation)
+    return [f for f in evaluation.fixes or [] if states.get(f["id"]) == "pending"]
 
 
 def band_for(score):
